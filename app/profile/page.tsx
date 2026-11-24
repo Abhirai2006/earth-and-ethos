@@ -36,7 +36,7 @@ function Sheet({ n, of, children, dark }: { n: number; of: number; children: Rea
 
 export default function Profile() {
   const c = site.contact;
-  const cover = completed.find((p) => p.slug === "athreya-mane") ?? completed[0];
+  const cover = completed.find((p) => p.slug === "athreya") ?? completed[0];
   const PAGES = 4;
   const hall = completed.find((p) => p.slug === "gurukrupa")?.cover;
   return (
