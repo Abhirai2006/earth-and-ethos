@@ -143,7 +143,7 @@ export class RealHouse {
   private swing = new THREE.Group();
   private pendants: THREE.PointLight[] = [];
   private loadStatue?: () => void;
-  private shrineGlow?: { wash: THREE.PointLight; halo: THREE.ShaderMaterial; box: THREE.MeshBasicMaterial; base: THREE.Color; spot: THREE.SpotLight };
+  private shrineGlow?: { wash: THREE.PointLight; halo: THREE.MeshBasicMaterial; base: THREE.Color; spot: THREE.SpotLight; graze: THREE.SpotLight };
   private shafts!: THREE.Mesh;
   private motes!: THREE.Points;
   private interior = new THREE.Group();
@@ -701,7 +701,6 @@ export class RealHouse {
     trees.forEach(([x, z, s], i) => this.tree(W, x, z, s, bark, leafMat, hq ? 480 : 200, 31 + i));
     this.tree(I, 6.5, -4.6, 0.62, bark, leafMat, hq ? 160 : 70, 77, 0.8);
     this.buildShrine(I, timber);
-    this.buildSign(I);
 
     // ── landscaping, planted last: raised beds along the facade, pots by the door,
     // low bollard lights on the path and a tree line on the horizon
@@ -972,79 +971,41 @@ export class RealHouse {
   }
 
   /**
-   * Facing the entrance: a brass Ganesha on a low teak console in front of a
-   * backlit lotus mandala, set on a small lime-plaster panel. Decorative, not a
-   * pooja room. The glow is physical: a light box behind the cut-outs, a point
-   * light washing the plaster, and a concealed spot that lifts the brass.
+   * Facing the entrance: a brass Ganesha on a low teak console, set against a
+   * full-height feature wall in deep charcoal-green lime plaster. Behind and
+   * above the statue, on its axis, the studio's mark and name stand off the
+   * wall in brass and brand colours, halo-lit from behind. Light: a warm
+   * backlight glow, a soft downlight on the plaster and a pinspot on the brass.
    */
   private buildShrine(I: THREE.Object3D, timber: THREE.Material) {
-    const cx = 4.1, cy = 2.32, wallZ = -7.7, R = 0.5;
-    const plasterPanel = this.std(0xb9ae9e, "plaster");
-    this.box(I, 1.5, 1.5, 0.025, cx, cy - 0.75, wallZ + 0.012, plasterPanel, { edges: false, cast: false });
+    const cx = 4.1, wallZ = -7.7;
+    // the feature wall, from floor to the mezzanine soffit
+    const feature = this.std(0x2f3633, "plaster", { roughness: 0.95 });
+    this.box(I, 3.1, 3.3, 0.03, cx, 0.3, wallZ + 0.015, feature, { edges: false, cast: false });
 
     // low console with a slatted front
     const top = 0.3 + 0.82;
     this.box(I, 1.5, 0.82, 0.42, cx, 0.3, wallZ + 0.23, timber, { edges: false });
     for (let i = 0; i < 9; i++) this.box(I, 0.02, 0.7, 0.012, cx - 0.64 + i * 0.16, 0.36, wallZ + 0.446, timber, { edges: false, cast: false });
 
-    const tex = TX.ganeshaMandala(this.hq ? 1024 : 512);
-    this.disposables.push(tex.outer, tex.inner);
-    const panelMat = (map: THREE.Texture) => {
-      const m = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.7, side: THREE.DoubleSide });
-      this.disposables.push(m);
-      return m;
-    };
-    const disc = new THREE.CircleGeometry(R, 96);
-    const discIn = new THREE.CircleGeometry(R * 0.44, 72);
-    this.disposables.push(disc, discIn);
-    const outer = new THREE.Mesh(disc, panelMat(tex.outer));
-    outer.position.set(cx, cy, wallZ + 0.07);
-    const inner = new THREE.Mesh(discIn, panelMat(tex.inner));
-    inner.position.set(cx, cy, wallZ + 0.09);
-    const rimGeo = new THREE.CylinderGeometry(R, R, 0.018, 96, 1, true);
-    rimGeo.rotateX(Math.PI / 2);
-    const rimInGeo = new THREE.CylinderGeometry(R * 0.44, R * 0.44, 0.018, 72, 1, true);
-    rimInGeo.rotateX(Math.PI / 2);
-    this.disposables.push(rimGeo, rimInGeo);
-    const rimMat = this.std(0x4f321f, undefined, { roughness: 0.75 });
-    const rim = new THREE.Mesh(rimGeo, rimMat);
-    rim.position.set(cx, cy, wallZ + 0.061);
-    const rimIn = new THREE.Mesh(rimInGeo, rimMat);
-    rimIn.position.set(cx, cy, wallZ + 0.081);
-    I.add(outer, inner, rim, rimIn);
-
+    // the studio's mark and name, stacked on the statue's axis
     const glowCol = new THREE.Color(1.0, 0.62, 0.3); // deep amber: stays warm after tone mapping
-    const boxMat = new THREE.MeshBasicMaterial({ color: glowCol.clone().multiplyScalar(6) });
-    this.disposables.push(boxMat);
-    const lightBox = new THREE.Mesh(new THREE.CircleGeometry(R * 0.97, 72), boxMat);
-    lightBox.position.set(cx, cy, wallZ + 0.04);
-    I.add(lightBox);
-    const haloMat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uC: { value: glowCol }, uA: { value: 1 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-      fragmentShader: `uniform vec3 uC; uniform float uA; varying vec2 vUv;
-        void main(){
-          float r = length(vUv - 0.5) * 2.0;
-          float ring = smoothstep(0.32, 0.4, r);
-          float fall = exp(-max(r - 0.38, 0.0) * 5.5);
-          gl_FragColor = vec4(uC * 1.2, ring * fall * 0.6 * uA);
-        }`,
-    });
-    this.disposables.push(haloMat);
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry((R * 2) / 0.38, (R * 2) / 0.38), haloMat);
-    halo.position.set(cx, cy, wallZ + 0.03);
-    I.add(halo);
-    const wash = new THREE.PointLight(0xffb878, 0, 1.6, 2);
-    wash.position.set(cx, cy, wallZ + 0.12);
+    const halo = this.buildBrand(I, cx, 2.55, wallZ + 0.032, glowCol);
+
+    // a soft warm wash on the plaster around the glow, a downlight grazing the
+    // wall from the soffit, and the pinspot that lifts the brass statue
+    const wash = new THREE.PointLight(0xffb878, 0, 2.2, 2);
+    wash.position.set(cx, 2.55, wallZ + 0.25);
     I.add(wash);
+    const graze = new THREE.SpotLight(0xffd6a8, 6, 4, 0.7, 0.95, 2);
+    graze.position.set(cx, 3.55, wallZ + 0.4);
+    graze.target.position.set(cx, 1.2, wallZ);
+    I.add(graze, graze.target);
     const spot = new THREE.SpotLight(0xffe0b8, 0, 4, 0.36, 0.75, 2);
     spot.position.set(cx + 0.35, 2.75, wallZ + 1.25);
     spot.target.position.set(cx, top + 0.27, wallZ + 0.24);
     I.add(spot, spot.target);
-    this.shrineGlow = { wash, halo: haloMat, box: boxMat, base: glowCol, spot };
+    this.shrineGlow = { wash, halo, base: glowCol, spot, graze };
 
     // the brass statue: loaded in the background, scaled to a 55 cm figure
     const url = this.hq ? "/models/ganesha.glb" : "/models/ganesha-lite.glb";
@@ -1078,13 +1039,12 @@ export class RealHouse {
   }
 
   /**
-   * The studio's sign on the exposed brick beside the shrine: the mark in its
-   * own colours with bronze outlines, the name in dark bronze, standing 4 cm
-   * off the wall and halo-lit from behind like the mandala. A small spot
-   * tucked under the mezzanine grazes the brick around it.
+   * The studio's mark above its name, cut as a 4 cm deep sign: the mark in its
+   * own colours outlined in brass, the name in brass. Returns the halo
+   * material, which glows amber from behind like an LED backlight.
    */
-  private buildSign(I: THREE.Object3D) {
-    const wallZ = -7.7, cx = 1.3, cy = 2.2, SW = 1.9, SH = 0.6;
+  private buildBrand(I: THREE.Object3D, cx: number, cy: number, z0: number, glowCol: THREE.Color) {
+    const SW = 1.6, SH = 1.1;
     const PX = this.hq ? 2048 : 1024;
     const W = PX, H = Math.round((PX * SH) / SW);
     const mk = () => {
@@ -1102,56 +1062,56 @@ export class RealHouse {
     const draw = () => {
       const css = getComputedStyle(document.documentElement);
       const serif = css.getPropertyValue("--font-display").trim() || "Georgia, serif";
-      // one pass per canvas: brand colours, roughness/metal (G/B), and a white silhouette
+      // one pass per canvas: colours, roughness/metal (G/B), and a white silhouette
       const paint = (ctx: CanvasRenderingContext2D, mode: "face" | "mr" | "mask") => {
         ctx.clearRect(0, 0, W, H);
         if (mode === "mr") {
           ctx.fillStyle = "rgb(0,255,0)";
           ctx.fillRect(0, 0, W, H);
         }
-        const brass = mode === "face" ? "#3a2d22" : mode === "mr" ? "rgb(0,110,150)" : "#fff";
-        const paintC = (hex: string) => (mode === "face" ? hex : mode === "mr" ? "rgb(0,150,40)" : "#fff");
-        // the mark (viewBox 290 40 1020 1230), fitted to the sign's height
-        const s = (H * 0.94) / 1230;
+        const brass = mode === "face" ? "#c9a45c" : mode === "mr" ? "rgb(0,95,140)" : "#fff";
+        const paintC = (hex: string) => (mode === "face" ? hex : mode === "mr" ? "rgb(0,150,25)" : "#fff");
+        // the mark (viewBox 290 40 1020 1230), centred in the upper part
+        const s = (H * 0.66) / 1230;
         ctx.save();
-        ctx.translate(H * 0.03 - 290 * s, H * 0.03 - 40 * s);
+        ctx.translate((W - 1020 * s) / 2 - 290 * s, H * 0.02 - 40 * s);
         ctx.scale(s, s);
-        const fill = (d: string, c: string) => {
-          ctx.fillStyle = c;
-          ctx.fill(new Path2D(d));
-        };
-        fill(MARK_PATHS.sun, paintC("#D2B495"));
-        fill(MARK_PATHS.brown, paintC("#8C6249"));
-        fill(MARK_PATHS.sage, paintC("#7A8B73"));
-        fill(MARK_PATHS.charcoal, paintC("#3E4444"));
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
+        const shape = (d: string, c: string) => {
+          const p = new Path2D(d);
+          ctx.strokeStyle = brass;
+          ctx.lineWidth = 22;
+          ctx.stroke(p); // a brass edge, so every block reads on the dark wall
+          ctx.fillStyle = c;
+          ctx.fill(p);
+        };
+        shape(MARK_PATHS.sun, paintC("#D2B495"));
+        shape(MARK_PATHS.brown, paintC("#8C6249"));
+        shape(MARK_PATHS.sage, paintC("#7A8B73"));
+        shape(MARK_PATHS.charcoal, paintC("#4a5252"));
         ctx.strokeStyle = brass;
         ctx.lineWidth = 34;
         ctx.stroke(new Path2D(MARK_PATHS.stem));
         ctx.strokeStyle = paintC("#7A8B73");
         ctx.lineWidth = 14;
         ctx.stroke(new Path2D(MARK_PATHS.stem));
-        for (const d of MARK_PATHS.leaves) {
-          const p = new Path2D(d);
-          ctx.strokeStyle = brass;
-          ctx.lineWidth = 16;
-          ctx.stroke(p);
-          ctx.fillStyle = paintC("#7A8B73");
-          ctx.fill(p);
-        }
+        for (const d of MARK_PATHS.leaves) shape(d, paintC("#7A8B73"));
         ctx.restore();
-        // the name, centred on the mark
-        const x0 = H * 0.98;
-        const room = W - x0 - W * 0.01;
+        // the name, centred under the mark
         ctx.fillStyle = brass;
+        ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        let px = H * 0.56;
+        let px = H * 0.21;
         ctx.font = `${px}px ${serif}`;
         const tw = ctx.measureText(site.name).width;
-        if (tw > room) px *= room / tw;
+        if (tw > W * 0.96) px *= (W * 0.96) / tw;
         ctx.font = `${px}px ${serif}`;
-        ctx.fillText(site.name, x0, H * 0.68);
+        ctx.fillText(site.name, W / 2, H * 0.92);
+        // a hair of extra weight so the thin serif holds up at a distance
+        ctx.strokeStyle = brass;
+        ctx.lineWidth = px * 0.04;
+        ctx.strokeText(site.name, W / 2, H * 0.92);
       };
       paint(face.getContext("2d")!, "face");
       paint(mr.getContext("2d")!, "mr");
@@ -1179,10 +1139,6 @@ export class RealHouse {
     draw();
     document.fonts?.ready.then(() => !this.disposed && draw());
 
-    // a calm limewash panel so the name reads against the brick
-    const panel = this.std(0xd8cfc0, "plaster");
-    this.box(I, SW + 0.5, SH + 0.46, 0.025, cx, cy - (SH + 0.46) / 2, wallZ + 0.012, panel, { edges: false, cast: false });
-    const z0 = wallZ + 0.026;
     const geo = new THREE.PlaneGeometry(SW, SH);
     this.disposables.push(geo);
     const front = new THREE.MeshStandardMaterial({
@@ -1192,34 +1148,31 @@ export class RealHouse {
       roughness: 1,
       metalness: 1,
       alphaTest: 0.5,
-      envMapIntensity: 1.5,
+      envMapIntensity: 1.6,
     });
-    // the 4 cm of letter thickness: darker copies stepping back to the wall
-    const side = new THREE.MeshStandardMaterial({ map: faceTex, color: 0x6a5a48, roughness: 0.6, metalness: 0.3, alphaTest: 0.5 });
+    // the 4 cm of sign depth: darker copies stepping back to the wall
+    const side = new THREE.MeshStandardMaterial({ map: faceTex, color: 0x5a4a38, roughness: 0.6, metalness: 0.3, alphaTest: 0.5 });
     this.disposables.push(front, side);
     const steps = this.hq ? 6 : 3;
     for (let i = 0; i <= steps; i++) {
       const m = new THREE.Mesh(geo, i === steps ? front : side);
-      m.position.set(cx, cy, z0 + 0.004 + (0.032 * i) / steps);
+      m.position.set(cx, cy, z0 + 0.004 + (0.036 * i) / steps);
       m.castShadow = i === steps;
       I.add(m);
     }
     const haloMat = new THREE.MeshBasicMaterial({
       map: haloTex,
-      color: new THREE.Color(1.0, 0.62, 0.3).multiplyScalar(2.2),
+      color: glowCol.clone().multiplyScalar(2.6),
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     this.disposables.push(haloMat);
     const h = new THREE.Mesh(geo, haloMat);
-    h.scale.setScalar(1.06);
+    h.scale.setScalar(1.08);
     h.position.set(cx, cy, z0 + 0.001);
     I.add(h);
-    const graze = new THREE.SpotLight(0xffd6a8, 7, 3.6, 0.62, 0.9, 2);
-    graze.position.set(cx, 3.5, wallZ + 0.35);
-    graze.target.position.set(cx, 1.6, wallZ);
-    I.add(graze, graze.target);
+    return haloMat;
   }
 
   // shafts of sun through the pergola, and dust motes that only glow inside them
@@ -1459,10 +1412,11 @@ export class RealHouse {
       if (this.shrineGlow) {
         // the LED backlight breathes very slightly, never flashes
         const b = 1 + 0.03 * Math.sin(sec * 0.6);
-        this.shrineGlow.wash.intensity = 0.6 * b;
-        this.shrineGlow.halo.uniforms.uA.value = b;
+        // by day the glow stays a soft edge so the brand colours read; at night it carries the wall
+        this.shrineGlow.wash.intensity = lerp(0.35, 0.7, this.nightK) * b;
+        this.shrineGlow.graze.intensity = lerp(2.6, 6, this.nightK);
         this.shrineGlow.spot.intensity = 11;
-        this.shrineGlow.box.color.copy(this.shrineGlow.base).multiplyScalar(lerp(6, 3.4, this.nightK));
+        this.shrineGlow.halo.color.copy(this.shrineGlow.base).multiplyScalar(lerp(0.9, 2.2, this.nightK) * b);
       }
     }
     if (this.bloom) this.bloom.strength = 0.05 + lamps * 0.3;
