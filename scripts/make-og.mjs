@@ -1,33 +1,48 @@
-// Builds 1200 x 630 JPEG link-preview images for every project (WhatsApp,
-// LinkedIn and X show JPEG reliably; not every app shows WebP).
-// Usage: node scripts/make-og.mjs   (after npm run images)
-import sharp from "sharp";
-import fs from "node:fs/promises";
+// Photographs the link-preview cards on /og-card/ (site fonts and logo) to
+// public/og.jpg and public/og/<slug>.jpg. JPEG, 1200 x 630: WhatsApp, LinkedIn
+// and X all show these reliably. Run after `npm run build`:  npm run og
+import { createRequire } from "node:module";
+import { createServer } from "node:http";
+import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-
-const manifest = JSON.parse(await fs.readFile("content/image-manifest.json", "utf8"));
-const src = await fs.readFile("content/projects.ts", "utf8");
-const re = /slug: "([^"]+)",\s*title: "([^"]+)",\s*location: "([^"]*)",\s*status: "(\w+)",\s*typology: "([^"]+)"[\s\S]*?cover: \{ k: (\w) \+ "([^"]+)"/g;
-const prefix = { A: "athreya-mane/", G: "gurukrupa/", Y: "yamoksh-residence/", D: "dasa-rangamandira/", B: "banavara-vedike/", M: "me-riise-foundation/", V: "veena-mahesh-home/", N: "dinesh-home/", J: "jakkur-office/" };
-const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/–/g, "-");
-await fs.mkdir("public/og", { recursive: true });
-let m, n = 0;
-while ((m = re.exec(src))) {
-  const [, slug, title, location, status, typology, p, file] = m;
-  const key = prefix[p] + file;
-  const e = manifest[key];
-  if (!e) continue;
-  const img = path.join("public/images", `${key}-${e.widths[e.widths.length - 1]}.webp`);
-  const sub = [typology, location].filter(Boolean).join(", ") + (status === "ongoing" ? "  /  Design visualisation" : "");
-  const size = title.length > 18 ? 70 : 84;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#101415" stop-opacity=".92"/><stop offset=".6" stop-color="#101415" stop-opacity="0"/></linearGradient></defs>
-    <rect width="1200" height="630" fill="url(#g)"/>
-    <text x="60" y="${600 - 96}" font-family="Georgia, serif" font-size="${size}" fill="#f2ede4">${esc(title)}</text>
-    <text x="62" y="${600 - 48}" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#d2b495">${esc(sub)}</text>
-    <text x="1140" y="62" text-anchor="end" font-family="Georgia, serif" font-size="30" fill="#f2ede4">Earth &amp; Ethos</text>
-  </svg>`;
-  await sharp(img).resize(1200, 630, { fit: "cover", position: "attention" }).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 82, mozjpeg: true }).toFile(`public/og/${slug}.jpg`);
-  n++;
+const require = createRequire(import.meta.url);
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch {
+  console.error("Playwright is needed once to make the previews: npm i -D playwright && npx playwright install chromium");
+  process.exit(1);
 }
-console.log(`${n} preview images → public/og/`);
+
+const root = path.resolve("out");
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
+const server = createServer(async (req, res) => {
+  let p = decodeURIComponent(req.url.split("?")[0]);
+  if (p.endsWith("/")) p += "index.html";
+  try {
+    const f = await readFile(path.join(root, p));
+    res.writeHead(200, { "Content-Type": types[path.extname(p)] ?? "application/octet-stream" });
+    res.end(f);
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+}).listen(4198);
+
+await mkdir("public/og", { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+await page.goto("http://localhost:4198/og-card/", { waitUntil: "networkidle" });
+await page.addStyleTag({ content: "header.header,.fab,.skip,.intro{display:none!important}" });
+await page.evaluate(async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
+});
+const cards = await page.$$("[data-og]");
+for (const c of cards) {
+  const out = path.join("public", await c.getAttribute("data-og"));
+  await c.screenshot({ path: out, type: "jpeg", quality: 84 });
+}
+await browser.close();
+server.close();
+console.log(`${cards.length} preview images → public/og.jpg and public/og/`);
