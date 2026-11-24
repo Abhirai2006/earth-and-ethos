@@ -143,6 +143,21 @@ export class RealHouse {
   private swing = new THREE.Group();
   private pendants: THREE.PointLight[] = [];
   private loadStatue?: () => void;
+  // outdoor lighting that only comes on with the night
+  private nightLights: { light: THREE.Light; base: number }[] = [];
+  private lightPool = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uA: { value: 0 } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+    fragmentShader: `uniform float uA; varying vec2 vUv;
+      void main(){
+        float r = length(vUv - 0.5) * 2.0;
+        float a = exp(-r * r * 4.0) * (1.0 - smoothstep(0.8, 1.0, r));
+        gl_FragColor = vec4(vec3(1.0, 0.68, 0.38) * 0.95, a * uA);
+      }`,
+  });
   private shrineGlow?: { wash: THREE.PointLight; halo: THREE.MeshBasicMaterial; base: THREE.Color; spot: THREE.SpotLight; graze: THREE.SpotLight };
   private shafts!: THREE.Mesh;
   private motes!: THREE.Points;
@@ -761,12 +776,22 @@ export class RealHouse {
       }
       shrubs.castShadow = shrubs.receiveShadow = true;
       land.add(shrubs);
+      const poolGeo = new THREE.PlaneGeometry(2.6, 2.6);
+      poolGeo.rotateX(-Math.PI / 2);
+      this.disposables.push(poolGeo);
       for (const [bx, bz] of [[2.88, 9.0], [5.52, 12.0], [2.88, 15.0], [5.52, 18.0]]) {
         this.box(land, 0.12, 0.58, 0.12, bx, 0, bz, iron, { edges: false });
         const cap = this.box(land, 0.1, 0.1, 0.1, bx, 0.44, bz, this.glow(0xffd09a), { edges: false, cast: false });
         cap.scale.set(1.25, 1, 1.25);
+        // the warm pool each bollard throws on the path at night
+        const pool = new THREE.Mesh(poolGeo, this.lightPool);
+        pool.position.set(bx, 0.075, bz);
+        pool.renderOrder = 2;
+        land.add(pool);
       }
     }
+    this.buildNightLights(W);
+
     // the horizon: a ring of distant trees, softened by the haze
     {
       const blob = new THREE.IcosahedronGeometry(1, 2);
@@ -1175,6 +1200,34 @@ export class RealHouse {
     return haloMat;
   }
 
+  /**
+   * Night: warm 2700K fixtures, no shadows (cheap on phones). Downlights in the
+   * entrance canopy, uplights grazing the brick tower, the timber fins and the
+   * front wall from the planting beds, and one uplit tree in the garden.
+   */
+  private buildNightLights(W: THREE.Object3D) {
+    const warm = 0xffc896;
+    const add = (pos: [number, number, number], aim: [number, number, number], base: number, angle: number, dist: number) => {
+      const l = new THREE.SpotLight(warm, 0, dist, angle, 0.75, 2);
+      l.position.set(...pos);
+      l.target.position.set(...aim);
+      W.add(l, l.target);
+      this.nightLights.push({ light: l, base });
+    };
+    // canopy downlights over the door
+    add([3.3, 4.12, 5.2], [3.3, 0.3, 5.0], 28, 0.62, 7);
+    add([5.1, 4.12, 5.2], [5.1, 0.3, 5.0], 28, 0.62, 7);
+    // uplight grazing the brick tower and its jaali
+    add([-3.75, 0.72, 4.1], [-3.75, 10, 2.8], 160, 0.36, 16);
+    // uplight on the timber fins
+    add([11.5, 0.72, 3.0], [11.5, 8.5, 1.9], 110, 0.42, 13);
+    if (this.hq) {
+      // the front wall beside the door, and a tree in the garden
+      add([1.1, 0.72, 4.7], [1.1, 6.2, 3.95], 70, 0.42, 9);
+      add([-7.9, 0.12, 13.2], [-8.5, 4.2, 12.5], 70, 0.6, 9);
+    }
+  }
+
   // shafts of sun through the pergola, and dust motes that only glow inside them
   private buildLightShafts() {
     const dir = this.sunDir.clone().negate(); // travelling direction of sunlight (downwards)
@@ -1405,6 +1458,8 @@ export class RealHouse {
 
     // 4. evening: lamps and windows
     const lamps = Math.max(smooth(range(t, 0.44, 0.6)), this.nightK);
+    for (const n of this.nightLights) n.light.intensity = n.base * this.nightK;
+    this.lightPool.uniforms.uA.value = this.nightK;
     for (const g of this.glows) g.emissiveIntensity = lamps * (3.2 + this.nightK * 1.6);
     for (const pl of this.pendants) pl.intensity = lamps * 9;
     {
@@ -1412,11 +1467,12 @@ export class RealHouse {
       if (this.shrineGlow) {
         // the LED backlight breathes very slightly, never flashes
         const b = 1 + 0.03 * Math.sin(sec * 0.6);
-        // by day the glow stays a soft edge so the brand colours read; at night it carries the wall
-        this.shrineGlow.wash.intensity = lerp(0.35, 0.7, this.nightK) * b;
-        this.shrineGlow.graze.intensity = lerp(2.6, 6, this.nightK);
+        // the sign's backlight only glows at night; by day the sign is just lit
+        this.shrineGlow.wash.intensity = 0.7 * this.nightK * b;
+        this.shrineGlow.graze.intensity = lerp(0.7, 6, this.nightK);
         this.shrineGlow.spot.intensity = 11;
-        this.shrineGlow.halo.color.copy(this.shrineGlow.base).multiplyScalar(lerp(0.9, 2.2, this.nightK) * b);
+        this.shrineGlow.halo.color.copy(this.shrineGlow.base).multiplyScalar(2.2 * this.nightK * b);
+        this.shrineGlow.halo.visible = this.nightK > 0.01; // fully off by day, not just dimmed
       }
     }
     if (this.bloom) this.bloom.strength = 0.05 + lamps * 0.3;
@@ -1591,6 +1647,7 @@ export class RealHouse {
     this.disposed = true;
     this.stop();
     this.disposables.forEach((d) => d.dispose());
+    this.lightPool.dispose();
     this.envRT?.dispose();
     this.pmrem.dispose();
     this.composer.dispose();
