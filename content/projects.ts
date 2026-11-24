@@ -36,8 +36,8 @@ const J = "jakkur-office/";
 
 export const projects: Project[] = [
   {
-    slug: "athreya-mane",
-    title: "Athreya Mane",
+    slug: "athreya",
+    title: "Athreya",
     location: "Padmanabhanagar, Bengaluru",
     status: "completed",
     typology: "Residence",
@@ -49,10 +49,10 @@ export const projects: Project[] = [
       "Porotherm blocks are incorporated as an efficient walling solution, while Kota stone flooring introduces a natural, durable finish. The use of filler slab construction further explores material-conscious building techniques, reducing concrete consumption while adding a distinctive character to the ceilings. Together, these choices reflect an approach to architecture that values resource efficiency, material honesty, thermal comfort and timeless living.",
     ],
     features: ["Porotherm block walls", "Kota stone flooring", "Filler-slab ceilings", "Brick jaali stair screen", "Carved timber pooja doorway"],
-    cover: { k: A + "8a413548", alt: "Athreya Mane at dusk: white plastered volumes with a tall perforated brick screen, lit from within" },
+    cover: { k: A + "8a413548", alt: "Athreya at dusk: white plastered volumes with a tall perforated brick screen, lit from within" },
     gallery: [
-      { k: A + "6a86ee29", alt: "Street corner view of Athreya Mane at dusk, showing the brick jaali screen and warm interior light" },
-      { k: A + "9b65bca6", alt: "Athreya Mane in daylight: stacked white balconies beside the perforated brick stair tower" },
+      { k: A + "6a86ee29", alt: "Street corner view of Athreya at dusk, showing the brick jaali screen and warm interior light" },
+      { k: A + "9b65bca6", alt: "Athreya in daylight: stacked white balconies beside the perforated brick stair tower" },
       { k: A + "c940222a", alt: "Front elevation with the brick jaali panel, clay-red wall inserts and white window frames" },
       { k: A + "c89b3366", alt: "Entrance wall and gate at night with the house name plate and a young tree" },
       { k: A + "living-area", alt: "Living area with a clay-red ceiling, timber sofa, patterned rug and view through to the pooja doorway" },
