@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta({
   title: "Projects: homes, interiors and public buildings",
   description:
-    "Completed and ongoing work by Earth & Ethos, Bengaluru: Athreya Mane, Gurukrupa, D.A.S.A Rangamandira, Banavara Vedike and more. Homes, interiors, cultural and institutional buildings.",
+    "Completed and ongoing work by Earth & Ethos, Bengaluru: Athreya, Gurukrupa, D.A.S.A Rangamandira, Banavara Vedike and more. Homes, interiors, cultural and institutional buildings.",
   path: "/work/",
 });
 
