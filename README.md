@@ -1,4 +1,4 @@
-# Earth & Ethos — website
+# Earth & Ethos - website
 
 Portfolio site for **Earth & Ethos** (Architecture | Planning | Interiors), Ar. Santhosh K S, Bengaluru.
 Next.js 16 (App Router), fully static export, deployed on Cloudflare Pages.
