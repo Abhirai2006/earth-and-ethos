@@ -50,6 +50,7 @@ export function organizationLd() {
     url: site.url,
     logo: absoluteUrl("/logo.png"),
     image: absoluteUrl("/og.jpg"),
+    hasMap: c.mapsUrl,
     email: c.email,
     telephone: c.phone,
     address: clean({
@@ -69,8 +70,11 @@ export function organizationLd() {
     },
     founder: {
       "@type": "Person",
-      name: site.founder.name,
-      jobTitle: "Architect",
+      "@id": absoluteUrl("/#founder"),
+      name: site.founder.title,
+      jobTitle: "Architect, Founder",
+      image: absoluteUrl("/images/founder/santhosh-880.webp"),
+      url: absoluteUrl("/#founder"),
       alumniOf: [
         { "@type": "CollegeOrUniversity", name: "BMS College of Architecture" },
         { "@type": "CollegeOrUniversity", name: "Indian Institute of Science" },
@@ -78,6 +82,30 @@ export function organizationLd() {
     },
     sameAs: [site.social.instagram, site.social.linkedin].filter(Boolean),
   });
+}
+
+/** The site itself: gives search engines the site name to show ("Earth & Ethos"). */
+export function websiteLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": absoluteUrl("/#website"),
+    name: site.name,
+    alternateName: ["Earth and Ethos", "Earth & Ethos Architects"],
+    url: absoluteUrl("/"),
+    inLanguage: ["en-IN", "kn-IN"],
+    publisher: { "@id": absoluteUrl("/#studio") },
+  };
+}
+
+/** The projects page: an ordered list of every project page. */
+export function workListLd(list: Project[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Projects by Earth & Ethos",
+    itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: absoluteUrl(`/work/${p.slug}/`) })),
+  };
 }
 
 export function projectLd(p: Project) {
