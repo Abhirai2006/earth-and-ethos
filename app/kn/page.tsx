@@ -17,7 +17,7 @@ export const metadata = {
     description: "ಅರ್ಥ್ & ಎಥೋಸ್: ಬೆಂಗಳೂರಿನ ವಾಸ್ತುಶಿಲ್ಪ, ಯೋಜನೆ ಮತ್ತು ಒಳಾಂಗಣ ವಿನ್ಯಾಸ ಸಂಸ್ಥೆ. ಆರ್ಕಿಟೆಕ್ಟ್ ಸಂತೋಷ್ ಕೆ.ಎಸ್. ಅವರ ನೇತೃತ್ವದಲ್ಲಿ ಸುಸ್ಥಿರ ಮನೆಗಳು ಮತ್ತು ಕಟ್ಟಡಗಳು.",
     path: "/kn/",
   }),
-  alternates: { canonical: absoluteUrl("/kn/"), languages: { "en-IN": absoluteUrl("/"), "kn-IN": absoluteUrl("/kn/") } },
+  alternates: { canonical: absoluteUrl("/kn/"), languages: { "en-IN": absoluteUrl("/"), "kn-IN": absoluteUrl("/kn/"), "x-default": absoluteUrl("/") } },
 };
 
 export default function Kannada() {
