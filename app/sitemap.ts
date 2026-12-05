@@ -6,7 +6,7 @@ import { imageSet } from "@/lib/images";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date("2026-11-19");
+  const now = new Date(); // the build date: each deploy tells search engines the site changed
   return [
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "monthly", priority: 1 },
     { url: absoluteUrl("/work/"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
