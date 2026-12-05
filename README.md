@@ -1,4 +1,4 @@
-# Earth & Ethos - website
+# Earth & Ethos — website
 
 Portfolio site for **Earth & Ethos** (Architecture | Planning | Interiors), Ar. Santhosh K S, Bengaluru.
 Next.js 16 (App Router), fully static export, deployed on Cloudflare Pages.
@@ -66,16 +66,12 @@ npm run images   # re-process photos: reads ../_raw/<folder>/*  → public/image
    - Deploy command: `npx wrangler deploy`
    - Build output directory: leave empty (it is set in `wrangler.jsonc`, `"directory": "./out"`)
    - Variables and secrets: `NODE_VERSION = 22`, `NEXT_PUBLIC_WEB3FORMS_KEY = <your key>`,
-     `NEXT_PUBLIC_SITE_URL = https://portfolio.earth-and-ethos.workers.dev` (change it to the real domain once it is connected)
+     `NEXT_PUBLIC_SITE_URL = https://earthandethosarchitects.com`
    - Do **not** let Cloudflare run its Next.js auto-setup; with `wrangler.jsonc` in the repo it is skipped.
 3. **Contact form:** go to web3forms.com, enter the studio email, and copy the access key into the variable above,
    then redeploy. (For local testing, put it in `.env.local`; see `.env.example`.)
-4. **Domain:** Worker → **Settings → Domains & Routes → Add → Custom domain** → `earthandethosarchitects.com`, and add
-   `www.earthandethosarchitects.com` too. The easiest route is to move the domain's DNS to Cloudflare: add the site in Cloudflare, then in
-   GoDaddy → *Domain → DNS → Nameservers → Change* paste the two Cloudflare nameservers. Alternatively keep
-   GoDaddy DNS and add the CNAME record Cloudflare shows you.
-5. **SEO after launch:** add the domain in Google Search Console, submit `https://earthandethosarchitects.com/sitemap.xml`,
-   and create or claim a Google Business Profile with the same name, address and phone as `lib/site.ts`.
+4. **Domain and SEO:** connecting `earthandethosarchitects.com` (GoDaddy → Cloudflare), Google Search Console,
+   Google Business Profile and everything after launch are explained step by step in **`SEO-GUIDE.md`**.
 
 `public/_headers` sets caching and security headers (supported by Workers static assets).
 
@@ -83,25 +79,21 @@ npm run images   # re-process photos: reads ../_raw/<folder>/*  → public/image
 - Static HTML for every page (crawlers see all text, no JS required)
 - Per-page titles, descriptions and canonical URLs; Open Graph / Twitter image (`public/og.jpg`)
 - `sitemap.xml` (with image entries), `robots.txt`, web manifest, icons
-- JSON-LD: `ProfessionalService` (studio and founder) on every page, plus `CreativeWork` and `BreadcrumbList` per project
+- JSON-LD: `ProfessionalService` (studio, founder, map link) and `WebSite` (site name) on every page, `ItemList` on
+  /work/, plus `CreativeWork` and `BreadcrumbList` per project
+- `hreflang` links between English and Kannada (with `x-default`), and 301 redirects for renamed projects (`public/_redirects`)
+- Link-preview images with the logo, made from `/og-card/` by `npm run og`
 - Descriptive alt text on every image; one `<h1>` per page; semantic landmarks
 
-## Still needed from the studio (placeholders are in place until then)
+## Still needed from the studio
 
 | What | Where it goes | Until then |
 | --- | --- | --- |
-| WhatsApp number (digits with country code) | `lib/site.ts` → `contact.whatsapp` | The floating button says "Message us" and opens the contact form |
-| Phone, email, street address, hours, Maps link | `lib/site.ts` → `contact` | Hidden on the site and left out of Google's structured data |
-| Instagram / LinkedIn links | `lib/site.ts` → `social` | Hidden |
 | Web3Forms key | Cloudflare variable `NEXT_PUBLIC_WEB3FORMS_KEY` | Form shows a "not connected yet" message |
 | Cloudflare Web Analytics token | Cloudflare variable `NEXT_PUBLIC_CF_BEACON_TOKEN` | No analytics load |
-| Google Search Console verification code | Cloudflare variable `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No verification tag |
-| Real before/after photos (e.g. Gautham R Avadhani's rebuild) | `../_raw/stories/` + `content/stories.ts` | A line study traced from the Athreya Mane photo, captioned as an illustration |
-| Drawings for other projects (plans, sections) | `drawings` in `content/projects.ts` | Only Banavara Vedike has drawings (contact box blurred) |
-| Higher-resolution founder portrait | `public/images/founder/` | The supplied 317 × 413 px photo, backdrop recoloured to the brand tan |
-| Kannada review by a native speaker | `content/kn.ts` | My translation |
-
-After changing any studio details, run `npm run build && npm run profile` so the PDF picks them up.
+| Studio opening hours | `lib/site.ts` → `contact.hours` | Left out of the site and of Google's structured data |
+| LinkedIn page (if any) | `lib/site.ts` → `social.linkedin` | Hidden |
+| Before/after photos | `../_raw/stories/` + `content/stories.ts`, then uncomment `<Stories />` in `app/page.tsx` | Section hidden |
 
 ## Google Business Profile and Search Console (one-time)
 1. Search Console → Add property → URL prefix `https://earthandethosarchitects.com/` → HTML tag → paste the code into the Cloudflare variable above → redeploy → Verify.
