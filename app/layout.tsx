@@ -4,7 +4,7 @@ import "./globals.css";
 import SiteHeader from "@/components/nav/SiteHeader";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import JsonLd from "@/components/JsonLd";
-import { organizationLd, pageMeta } from "@/lib/seo";
+import { organizationLd, pageMeta, websiteLd } from "@/lib/seo";
 import { site, cfBeaconToken, googleVerification } from "@/lib/site";
 import WhatsAppFab from "@/components/ui/WhatsAppFab";
 
@@ -41,11 +41,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
-  alternates: { ...pageMeta({}).alternates, languages: { "en-IN": site.url + "/", "kn-IN": site.url + "/kn/" } },
+  alternates: { ...pageMeta({}).alternates, languages: { "en-IN": site.url + "/", "kn-IN": site.url + "/kn/", "x-default": site.url + "/" } },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1b2427",
+  themeColor: "#2f3436",
   width: "device-width",
   initialScale: 1,
 };
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <main id="main">{children}</main>
         <WhatsAppFab />
-        <JsonLd data={organizationLd()} />
+        <JsonLd data={[organizationLd(), websiteLd()]} />
         {cfBeaconToken && (
           <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfBeaconToken })} />
         )}
