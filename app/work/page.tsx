@@ -2,7 +2,9 @@ import Link from "next/link";
 import { completed, ongoing, type Project } from "@/content/projects";
 import Picture from "@/components/Picture";
 import Footer from "@/components/sections/Footer";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, workListLd } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { projects } from "@/content/projects";
 
 export const metadata = pageMeta({
   title: "Projects: homes, interiors and public buildings",
@@ -32,6 +34,7 @@ function Card({ p, i }: { p: Project; i: number }) {
 export default function WorkIndex() {
   return (
     <>
+      <JsonLd data={workListLd(projects)} />
       <section className="page" data-tone="light">
         <div className="wrap">
           <p className="crumbs"><Link href="/">Home</Link> / Projects</p>
