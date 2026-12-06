@@ -64,6 +64,16 @@ const FLOOR = 0.46;
 const EYE = FLOOR + 1.6;
 const ROOF_TOP = 5.4;
 
+// the logo on the shrine wall, by model material: sun disc, brown block, sage block with the
+// stem and leaves, and the charcoal block with the lettering. Painted flat, so they are shown
+// in these exact colours whatever the exposure (dimmed a little at night).
+const BRAND: [RegExp, number][] = [
+  [/A08_Garnet_Shadow/, 0xd2b495],
+  [/A03_Pink_Ember1/, 0x8c6249],
+  [/B02_Almond_Blush/, 0x7a8b73],
+  [/A01_Blush_Petal/, 0x3e4444],
+];
+
 // materials of the model that are architecture (for the line drawing)
 const NOT_ARCH = /Color_|SHRS|Petal|Ember|Blush|Garnet|Metal_10|Metal_06|Material-|Vegetation|\*3[678]|Wood_Cherry|Tile Grey|Soil/;
 
@@ -110,6 +120,8 @@ export class ModelHouse {
   private rise = new THREE.Plane(new THREE.Vector3(0, -1, 0), -1);
   private glass: THREE.MeshStandardMaterial[] = [];
   private glows: THREE.MeshStandardMaterial[] = [];
+  private brandMats: { mat: THREE.MeshBasicMaterial; hex: number }[] = [];
+  private brandKey = "";
 
   // light
   private nightLights: { light: THREE.Light; base: number }[] = [];
@@ -403,7 +415,7 @@ export class ModelHouse {
 
     // the horizon: a ring of distant trees, softened by the haze
     {
-      const blob = new THREE.IcosahedronGeometry(1, 2);
+      const blob = new THREE.IcosahedronGeometry(1, 3);
       const bpos = blob.attributes.position as THREE.BufferAttribute;
       const v = new THREE.Vector3();
       for (let i = 0; i < bpos.count; i++) {
@@ -424,9 +436,10 @@ export class ModelHouse {
       while (n < count) {
         const a = rnd() * Math.PI * 2, rr = 62 + rnd() * 80;
         const tx = Math.cos(a) * rr, tz = Math.sin(a) * rr;
-        const sw = 3 + rnd() * 3.5, sh = 2.6 + rnd() * 3.2, trunk = 2 + rnd() * 3.5;
+        // a distant belt of trees and scrub: each clump sits on the ground, nothing hangs in the air
+        const sw = 3 + rnd() * 3.5, sh = 2.6 + rnd() * 3.2;
         for (let j = 0; j < 4 && n < count; j++) {
-          o3.position.set(tx + (rnd() - 0.5) * sw, trunk + sh * (0.6 + rnd() * 0.5), tz + (rnd() - 0.5) * sw);
+          o3.position.set(tx + (rnd() - 0.5) * sw, sh * (0.35 + rnd() * 0.25), tz + (rnd() - 0.5) * sw);
           o3.scale.set(sw * (0.5 + rnd() * 0.4), sh * (0.5 + rnd() * 0.4), sw * (0.5 + rnd() * 0.4));
           o3.rotation.y = rnd() * Math.PI;
           o3.updateMatrix();
@@ -732,6 +745,15 @@ export class ModelHouse {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       this.disposables.push(m.geometry);
+      // the logo and lettering on the shrine wall: shown in the exact brand colours (see BRAND)
+      const brandHex = BRAND.find(([re]) => re.test((m.material as THREE.Material)?.name || ""))?.[1];
+      if (brandHex !== undefined) {
+        const bm = new THREE.MeshBasicMaterial({ clippingPlanes: [this.rise] });
+        this.disposables.push(bm);
+        m.material = bm;
+        this.brandMats.push({ mat: bm, hex: brandHex });
+        return;
+      }
       // a part exported without a material would render as bare metal: give it lime plaster
       if (!m.material || (Array.isArray(m.material) && !m.material.length)) m.material = lime;
       const mat = m.material as THREE.MeshStandardMaterial;
@@ -751,11 +773,10 @@ export class ModelHouse {
       } else if (/Brick 02/.test(name)) {
         // the outer brick walls: the same brick, a little deeper in tone
         mat.color.multiplyScalar(0.74);
-      } else if (/A01_Blush_Petal/.test(name)) {
-        // "Earth & Ethos" and the tagline on the shrine wall (and the dark block of the mark):
-        // the brand's deep charcoal, so the name reads clearly on the brick
-        mat.color.set(0x2c3232);
-        mat.roughness = 0.5;
+      } else if (/^Material-18502/.test(name)) {
+        mat.color.set(0x9a4630); // photinia "Red Robin": the red new growth at the top
+      } else if (/^Material-18/.test(name)) {
+        mat.color.set(0x55753f); // photinia leaves: green, not the export's pale grey
       } else if (/Metal_06/.test(name)) {
         // the gable louvres, rafter ends and brackets: a quiet grey instead of white
         mat.color.setRGB(0.24, 0.24, 0.23);
@@ -957,6 +978,15 @@ export class ModelHouse {
     this.adapt += (inside - this.adapt) * (1 - Math.exp(-dt / 900));
     this.renderer.toneMappingExposure = this.exposure * lerp(1, 1.6, this.adapt) * lerp(1, 1.9, this.nightK * (1 - this.adapt * 0.8));
     this.scene.environmentIntensity = lerp(0.55, 0.4, this.adapt);
+    {
+      // keep the logo in its true colours: undo the exposure and tone curve for these flat panels
+      const key = `${this.renderer.toneMappingExposure.toFixed(3)}:${this.nightK.toFixed(2)}`;
+      if (key !== this.brandKey && this.brandMats.length) {
+        this.brandKey = key;
+        const dim = lerp(1, 0.72, this.nightK);
+        for (const b of this.brandMats) preTone(b.hex, this.renderer.toneMappingExposure, b.mat.color).multiplyScalar(dim);
+      }
+    }
     {
       const ov = (this.overlay.material as THREE.ShaderMaterial).uniforms;
       const e = Math.round(this.renderer.toneMappingExposure * 1000);
