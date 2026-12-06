@@ -2893,3 +2893,18 @@ h2[id] {
 .plan__label--court .plan__name {
   font-style: italic;
 }
+
+.plan__glass {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+/* the plan is taller now (it includes the porch): keep it all on screen */
+.menu__plan svg {
+  max-height: calc(100vh - var(--header-h) - 120px);
+  max-height: calc(100svh - var(--header-h) - 120px);
+}
+.plan__sub {
+  letter-spacing: 0.02em;
+}
