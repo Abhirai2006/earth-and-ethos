@@ -84,9 +84,9 @@ export const projects: Project[] = [
       "The design explores a thoughtful approach to materiality and construction, integrating exposed brick masonry and Compressed Stabilised Earth Blocks (CSEB) to bring texture, thermal performance and material honesty into the architecture. By embracing locally relevant building materials and resource-conscious construction techniques, the residence seeks to balance contemporary living with environmental sensitivity, creating spaces that are functional, enduring and rooted in sustainable design principles.",
     ],
     features: ["Exposed brick masonry", "Compressed Stabilised Earth Block (CSEB) walls", "Projecting brick jaali", "Pergola skylight", "Terracotta-tiled roof terraces"],
-    cover: { k: G + "20240617-074027", alt: "Double-height hall at Gurukrupa, the pergola skylight casting stripes of sun across an earth-block wall" },
+    cover: { k: G + "20240617-060330", alt: "Street elevation of Gurukrupa: an exposed brick jaali tower beside white balconies, the name plate on the brick gate pillar" },
     gallery: [
-      { k: G + "20240617-060330", alt: "Street elevation of Gurukrupa: an exposed brick tower beside white balconies" },
+      { k: G + "20240617-074027", alt: "Double-height hall at Gurukrupa, the pergola skylight casting stripes of sun across an earth-block wall" },
       { k: G + "20240617-074433", alt: "Projecting brick jaali, its staggered bricks catching the afternoon sun" },
       { k: G + "20240617-073924", alt: "Hall with an earth-block feature wall, tall timber-framed doors and sunlight on the floor" },
       { k: G + "20240617-074337", alt: "Exposed earth-block wall with a timber shelf and white balustrade at the upper landing" },
