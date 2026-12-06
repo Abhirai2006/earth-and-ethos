@@ -1,24 +1,37 @@
 import { rooms } from "@/lib/rooms";
 
-// Plan geometry, in the same units as lib/rooms.ts (the plan is 360 x 270).
-// Outer walls are drawn heavier than partitions, as on a real drawing.
-const OUTER = "M20 20 H380 V290 H230 M170 290 H20 V20";
-const INNER =
-  "M120 20 V60 M120 90 V255 M120 285 V290 M280 20 V45 M280 75 V250 M120 80 H230 M270 80 H280 M280 130 H310 M340 130 H380 M120 170 H140 M180 170 H280 M20 170 H60 M90 170 H120 M150 250 V290 M250 250 V290 M150 290 H170 M230 290 H250";
+// Drawn from the architect's ground floor plan: three rooms to the north (drawing board,
+// design library, archives), gallery and guest lounge either side of the open courtyard,
+// study and front desk at the front corners, the foyer before the courtyard, and the
+// entrance porch with its steps. Outer walls heavier than partitions, as on a drawing.
+const OUTER = "M20 20 H380 V359 H226 M173 359 H20 V20";
+const INNER = [
+  "M20 125 H128 M271 125 H380", // north rooms
+  "M128 125 H133 M157 125 H238 M262 125 H271", // design library front, two doors
+  "M128 20 V125 M271 20 V125",
+  "M128 125 V212 M128 242 V252 M128 282 V359", // west wing, doors to gallery and study
+  "M271 125 V212 M271 242 V252 M271 282 V359", // east wing, doors to guest lounge and front desk
+  "M20 248 H128 M271 248 H380",
+  "M123 359 V398 H160 M239 398 H274 V359", // entrance porch
+].join(" ");
+const STEPS = "M160 404 H239 M160 410 H239 M160 416 H239 M160 422 H239";
 
-// Each door: hinge, the end of the opening it closes against, and where the open leaf points.
 type Door = { h: [number, number]; c: [number, number]; t: [number, number]; sweep: 0 | 1 };
 const DOORS: Door[] = [
-  { h: [120, 90], c: [120, 60], t: [150, 90], sweep: 1 }, // gallery / drawing board
-  { h: [280, 45], c: [280, 75], t: [310, 45], sweep: 0 }, // front desk / design library
-  { h: [270, 80], c: [230, 80], t: [270, 40], sweep: 1 }, // front desk / drawing board
-  { h: [310, 130], c: [340, 130], t: [310, 160], sweep: 1 }, // design library / guest lounge
-  { h: [140, 170], c: [180, 170], t: [140, 210], sweep: 1 }, // drawing board / foyer
-  { h: [90, 170], c: [60, 170], t: [90, 140], sweep: 1 }, // gallery / study
-  { h: [120, 285], c: [120, 255], t: [90, 285], sweep: 0 }, // study / foyer
-  { h: [170, 290], c: [200, 290], t: [170, 260], sweep: 0 }, // main door, left leaf
-  { h: [230, 290], c: [200, 290], t: [230, 260], sweep: 1 }, // main door, right leaf
+  { h: [128, 242], c: [128, 212], t: [98, 242], sweep: 0 }, // gallery
+  { h: [128, 252], c: [128, 282], t: [98, 252], sweep: 1 }, // study
+  { h: [271, 242], c: [271, 212], t: [301, 242], sweep: 1 }, // guest lounge
+  { h: [271, 252], c: [271, 282], t: [301, 252], sweep: 0 }, // front desk
+  { h: [133, 125], c: [157, 125], t: [133, 101], sweep: 0 }, // design library, left
+  { h: [262, 125], c: [238, 125], t: [262, 101], sweep: 1 }, // design library, right
+  { h: [173, 359], c: [199.5, 359], t: [173, 332.5], sweep: 0 }, // main door, left leaf
+  { h: [226, 359], c: [199.5, 359], t: [226, 332.5], sweep: 1 }, // main door, right leaf
 ];
+const COURT = { x: 153, y: 133, w: 94, h: 167 };
+const PILLARS: [number, number][] = [
+  [153, 133], [247, 133], [153, 216], [247, 216], [153, 300], [247, 300],
+];
+const ARCHIVE = { id: "archive", room: "Archives", label: "All projects", x: 271, y: 20, w: 109, h: 105 };
 
 /** A small architectural floor plan. Each room maps to a page section. */
 export default function FloorPlan({
@@ -32,14 +45,15 @@ export default function FloorPlan({
   onPick?: (id: string) => void;
   className?: string;
 }) {
+  const list = interactive ? [...rooms, ARCHIVE] : rooms;
   return (
-    <svg viewBox={interactive ? "0 0 400 330" : "0 0 400 310"} className={className} aria-hidden="true" focusable="false">
-      {rooms.map((r) => {
+    <svg viewBox={interactive ? "0 0 400 440" : "0 0 400 400"} className={className} aria-hidden="true" focusable="false">
+      {list.map((r) => {
         const cx = r.x + r.w / 2;
-        const tall = r.h >= 60;
-        const outside = r.id === "top"; // the entrance is named outside, under its door
-        const nudge = r.id === "details" ? 12 : 0; // clear of the door swing into the library
-        const cy = outside ? r.y + r.h + 22 : r.y + r.h / 2 + (tall ? -2 : 4) + nudge;
+        const tall = r.h >= 55;
+        const outside = r.id === "top"; // the entrance is named below its steps
+        const nudge = r.id === "foyer" ? -13 : 0; // clear of the main door's swing
+        const cy = outside ? 434 : r.y + r.h / 2 + (tall ? -2 : 4) + nudge;
         return (
           <g
             key={r.id}
@@ -50,7 +64,7 @@ export default function FloorPlan({
             {interactive && (
               <text x={cx} y={cy} textAnchor="middle" className="plan__label">
                 <tspan className="plan__name">{r.room}</tspan>
-                {tall && (
+                {tall && !outside && (
                   <tspan x={cx} dy="14" className="plan__sub">
                     {r.label}
                   </tspan>
@@ -60,7 +74,17 @@ export default function FloorPlan({
           </g>
         );
       })}
-      {/* door leaves and their swing */}
+      {/* the courtyard: open to the sky */}
+      <rect x={COURT.x} y={COURT.y} width={COURT.w} height={COURT.h} className="plan__court" />
+      {PILLARS.map(([x, y], i) => (
+        <rect key={i} x={x - 3} y={y - 3} width={6} height={6} className="plan__pillar" />
+      ))}
+      {interactive && (
+        <text x={COURT.x + COURT.w / 2} y={COURT.y + COURT.h / 2} textAnchor="middle" className="plan__label plan__label--court">
+          <tspan className="plan__name">Courtyard</tspan>
+          <tspan x={COURT.x + COURT.w / 2} dy="14" className="plan__sub">Open to the sky</tspan>
+        </text>
+      )}
       <g className="plan__doors">
         {DOORS.map((d, i) => {
           const r = Math.hypot(d.t[0] - d.h[0], d.t[1] - d.h[1]);
@@ -74,14 +98,14 @@ export default function FloorPlan({
       </g>
       <path className="plan__walls plan__walls--inner" d={INNER} />
       <path className="plan__walls" d={OUTER} />
+      <path className="plan__steps" d={STEPS} />
       {interactive && (
         <g className="plan__key">
-          {/* north point */}
-          <g transform="translate(366 312)">
+          <g transform="translate(366 416)">
             <circle r="9" className="plan__ncircle" />
             <path d="M0 -7 L3.4 4 L0 1.8 L-3.4 4 Z" className="plan__npoint" />
           </g>
-          <text x="352" y="316" textAnchor="end" className="plan__nlabel">N</text>
+          <text x="352" y="420" textAnchor="end" className="plan__nlabel">N</text>
         </g>
       )}
     </svg>
