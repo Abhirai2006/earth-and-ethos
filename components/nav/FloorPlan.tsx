@@ -1,40 +1,39 @@
 import { rooms } from "@/lib/rooms";
 
-// Drawn from the architect's ground floor plan: three rooms to the north (drawing board,
-// design library, archives; the library is set back behind a small lobby that also opens
-// into the drawing board and the archives), gallery and guest lounge either side of the open courtyard,
-// study and front desk at the front corners, the foyer before the courtyard, and the
-// entrance porch with its steps. Outer walls heavier than partitions, as on a drawing.
-const OUTER = "M20 20 H380 V359 H226 M173 359 H20 V20";
+// Traced from the architect's 3D model (a section cut 1.2 m above the floor). Drawing board
+// and archives are L-shaped rooms whose doors face the verandah at their inner corners, beside
+// the doors of the gallery and the guest lounge; the design library has a glazed front with a
+// central door; the study and the front desk are open corners of the hall, with no walls to the
+// foyer; the shrine wall closes the courtyard on the south; then the entrance vestibule, the
+// open doorway, and the porch with its two pillars and steps.
+const OUTER = "M20 20 H380 V379.5 H259.7 M139.4 379.5 H20 V20";
 const INNER = [
-  "M20 125 H128 M271 125 H380", // north rooms
-  "M128 100 H133 M157 100 H238 M262 100 H271", // design library front, set back, two doors
-  "M128 20 V104 M128 122 V125 M271 20 V104 M271 122 V125", // lobby doors to drawing board and archives
-  "M128 125 V212 M128 242 V252 M128 282 V359", // west wing, doors to gallery and study
-  "M271 125 V212 M271 242 V252 M271 282 V359", // east wing, doors to guest lounge and front desk
-  "M20 248 H128 M271 248 H380",
-  "M123 359 V398 H160 M239 398 H274 V359", // entrance porch
+  "M139.4 20 V111.2 H113.7 M20 139.6 H113.7", // drawing board
+  "M113.7 165 V259.9 H20", // gallery
+  "M259.7 20 V111.2 H286 M380 139.6 H286", // archives
+  "M286 165 V259.9 H380", // guest lounge
+  "M140 318.9 H259.5", // the shrine wall
+  "M139.4 379.5 V395.9 H180 M220 395.9 H259.7 V379.5", // entrance vestibule and doorway
 ].join(" ");
-const STEPS = "M160 404 H239 M160 410 H239 M160 416 H239 M160 422 H239";
+const GLASS = "M139.4 110.8 H191.8 M216.3 110.8 H259.7"; // design library's glazed front
+const PORCH = "M139.4 395.9 V452 H259.7 V395.9";
+const STEPS = "M165 457 H235 M165 463 H235 M165 469 H235 M165 475 H235";
 
 type Door = { h: [number, number]; c: [number, number]; t: [number, number]; sweep: 0 | 1 };
 const DOORS: Door[] = [
-  { h: [128, 242], c: [128, 212], t: [98, 242], sweep: 0 }, // gallery
-  { h: [128, 252], c: [128, 282], t: [98, 252], sweep: 1 }, // study
-  { h: [271, 242], c: [271, 212], t: [301, 242], sweep: 1 }, // guest lounge
-  { h: [271, 252], c: [271, 282], t: [301, 252], sweep: 0 }, // front desk
-  { h: [133, 100], c: [157, 100], t: [133, 76], sweep: 0 }, // design library, left
-  { h: [262, 100], c: [238, 100], t: [262, 76], sweep: 1 }, // design library, right
-  { h: [128, 104], c: [128, 122], t: [110, 104], sweep: 1 }, // drawing board, from the lobby
-  { h: [271, 104], c: [271, 122], t: [289, 104], sweep: 0 }, // archives, from the lobby
-  { h: [173, 359], c: [199.5, 359], t: [173, 332.5], sweep: 0 }, // main door, left leaf
-  { h: [226, 359], c: [199.5, 359], t: [226, 332.5], sweep: 1 }, // main door, right leaf
+  { h: [113.7, 111.2], c: [113.7, 139.6], t: [88.3, 111.2], sweep: 1 }, // drawing board
+  { h: [113.7, 165], c: [113.7, 139.6], t: [88.3, 165], sweep: 0 }, // gallery
+  { h: [286, 111.2], c: [286, 139.6], t: [311.4, 111.2], sweep: 0 }, // archives
+  { h: [286, 165], c: [286, 139.6], t: [311.4, 165], sweep: 1 }, // guest lounge
+  { h: [191.8, 110.8], c: [204, 110.8], t: [191.8, 98.6], sweep: 0 }, // design library, left leaf
+  { h: [216.3, 110.8], c: [204, 110.8], t: [216.3, 98.6], sweep: 1 }, // design library, right leaf
 ];
-const COURT = { x: 153, y: 133, w: 94, h: 167 };
+const COURT = { x: 139.8, y: 142.3, w: 120.3, h: 175.6 };
 const PILLARS: [number, number][] = [
-  [153, 133], [247, 133], [153, 216], [247, 216], [153, 300], [247, 300],
+  [139.6, 139.6], [204, 139.6], [260, 139.6], [139.6, 199.5], [260, 199.5], [139.6, 259.9], [260, 259.9],
+  [142.6, 449], [257.6, 449], // porch
 ];
-const ARCHIVE = { id: "archive", room: "Archives", label: "All projects", x: 271, y: 20, w: 109, h: 105 };
+const ARCHIVE = { id: "archive", room: "Archives", label: "All projects", x: 259.7, y: 20, w: 120.3, h: 91.2 };
 
 /** A small architectural floor plan. Each room maps to a page section. */
 export default function FloorPlan({
@@ -50,13 +49,12 @@ export default function FloorPlan({
 }) {
   const list = interactive ? [...rooms, ARCHIVE] : rooms;
   return (
-    <svg viewBox={interactive ? "0 0 400 440" : "0 0 400 400"} className={className} aria-hidden="true" focusable="false">
+    <svg viewBox={interactive ? "0 0 400 500" : "0 10 400 450"} className={className} aria-hidden="true" focusable="false">
       {list.map((r) => {
         const cx = r.x + r.w / 2;
         const tall = r.h >= 55;
         const outside = r.id === "top"; // the entrance is named below its steps
-        const nudge = r.id === "foyer" ? -13 : 0; // clear of the main door's swing
-        const cy = outside ? 434 : r.y + r.h / 2 + (tall ? -2 : 4) + nudge;
+        const cy = outside ? 492 : r.y + r.h / 2 + (tall ? -2 : 4);
         return (
           <g
             key={r.id}
@@ -101,14 +99,15 @@ export default function FloorPlan({
       </g>
       <path className="plan__walls plan__walls--inner" d={INNER} />
       <path className="plan__walls" d={OUTER} />
-      <path className="plan__steps" d={STEPS} />
+      <path className="plan__glass" d={GLASS} />
+      <path className="plan__steps" d={PORCH + " " + STEPS} />
       {interactive && (
         <g className="plan__key">
-          <g transform="translate(366 416)">
+          <g transform="translate(366 476)">
             <circle r="9" className="plan__ncircle" />
             <path d="M0 -7 L3.4 4 L0 1.8 L-3.4 4 Z" className="plan__npoint" />
           </g>
-          <text x="352" y="420" textAnchor="end" className="plan__nlabel">N</text>
+          <text x="352" y="480" textAnchor="end" className="plan__nlabel">N</text>
         </g>
       )}
     </svg>
