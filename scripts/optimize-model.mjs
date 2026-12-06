@@ -102,6 +102,38 @@ console.log('opaque materials', opaque, 'of', root.listMaterials().length);
   }
   console.log('dado panel triangles split out', moved);
 }
+// the porch platform, its steps and the plinth band share a plaster material with the wall
+// bands; everything at plinth level and below gets its own Kota-stone material
+// ("Plaster_02_stone": grey-green, smoother) so it no longer looks like painted render
+{
+  let moved = 0;
+  for (const n of root.listNodes()) {
+    const m = n.getMesh(); if (!m) continue;
+    const W = n.getWorldMatrix();
+    for (const p of [...m.listPrimitives()]) {
+      const mat = p.getMaterial();
+      if (!mat || mat.getName() !== 'Plaster_02_1K' || !p.getIndices()) continue;
+      const pos = p.getAttribute('POSITION'), idx = p.getIndices();
+      const keep = [], low = [], v = [];
+      for (let i = 0; i < idx.getCount(); i += 3) {
+        let cy = 0;
+        for (let k = 0; k < 3; k++) { pos.getElement(idx.getScalar(i + k), v); cy += W[1] * v[0] + W[5] * v[1] + W[9] * v[2] + W[13]; }
+        const tri = [idx.getScalar(i), idx.getScalar(i + 1), idx.getScalar(i + 2)];
+        (cy / 3 < 0.02 ? low : keep).push(...tri);
+      }
+      if (!low.length) continue;
+      const IA = idx.getArray().constructor;
+      idx.setArray(new IA(keep));
+      const sp = p.clone().setIndices(doc.createAccessor().setType('SCALAR').setArray(new IA(low)).setBuffer(idx.getBuffer()));
+      const sm = mat.clone().setName('Plaster_02_stone');
+      sm.setBaseColorFactor([0.44, 0.49, 0.47, 1]).setRoughnessFactor(0.55);
+      sp.setMaterial(sm);
+      m.addPrimitive(sp);
+      moved += low.length / 3;
+    }
+  }
+  console.log('plinth and porch triangles in stone', moved);
+}
 // keep the names we need for the shrine pieces as separate nodes
 const keep = /statue|Earth & Ethos|Deepam/;
 for (const n of root.listNodes()) if (keep.test(n.getName())) n.setExtras({ keep: true });
