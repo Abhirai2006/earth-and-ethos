@@ -650,6 +650,13 @@ export class ModelHouse {
         mat.metalness = 1;
         mat.roughness = 0.32;
         mat.envMapIntensity = 1.6;
+      } else if (/Metal_06/.test(name)) {
+        // the gable louvres, rafter ends and brackets: a quiet grey instead of white
+        mat.color.setRGB(0.24, 0.24, 0.23);
+        mat.envMapIntensity = 0.7;
+      } else if (/Marble_06_dado/.test(name)) {
+        // the stone panels beside the front door: same texture, a deeper tone
+        mat.color.multiplyScalar(0.62);
       } else if (/Glass/.test(name)) {
         mat.transparent = true;
         mat.opacity = 0;
