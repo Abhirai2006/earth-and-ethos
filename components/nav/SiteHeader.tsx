@@ -72,6 +72,7 @@ export default function SiteHeader() {
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
   const go = (id: string) => {
     setOpen(false);
+    if (id === "archive") { router.push("/work/"); return; } // the Archives room is the projects page
     if (onHome) document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     else router.push(`/#${id}`);
   };
