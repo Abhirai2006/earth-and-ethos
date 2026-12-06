@@ -1,14 +1,15 @@
 import { rooms } from "@/lib/rooms";
 
 // Drawn from the architect's ground floor plan: three rooms to the north (drawing board,
-// design library, archives), gallery and guest lounge either side of the open courtyard,
+// design library, archives; the library is set back behind a small lobby that also opens
+// into the drawing board and the archives), gallery and guest lounge either side of the open courtyard,
 // study and front desk at the front corners, the foyer before the courtyard, and the
 // entrance porch with its steps. Outer walls heavier than partitions, as on a drawing.
 const OUTER = "M20 20 H380 V359 H226 M173 359 H20 V20";
 const INNER = [
   "M20 125 H128 M271 125 H380", // north rooms
-  "M128 125 H133 M157 125 H238 M262 125 H271", // design library front, two doors
-  "M128 20 V125 M271 20 V125",
+  "M128 100 H133 M157 100 H238 M262 100 H271", // design library front, set back, two doors
+  "M128 20 V104 M128 122 V125 M271 20 V104 M271 122 V125", // lobby doors to drawing board and archives
   "M128 125 V212 M128 242 V252 M128 282 V359", // west wing, doors to gallery and study
   "M271 125 V212 M271 242 V252 M271 282 V359", // east wing, doors to guest lounge and front desk
   "M20 248 H128 M271 248 H380",
@@ -22,8 +23,10 @@ const DOORS: Door[] = [
   { h: [128, 252], c: [128, 282], t: [98, 252], sweep: 1 }, // study
   { h: [271, 242], c: [271, 212], t: [301, 242], sweep: 1 }, // guest lounge
   { h: [271, 252], c: [271, 282], t: [301, 252], sweep: 0 }, // front desk
-  { h: [133, 125], c: [157, 125], t: [133, 101], sweep: 0 }, // design library, left
-  { h: [262, 125], c: [238, 125], t: [262, 101], sweep: 1 }, // design library, right
+  { h: [133, 100], c: [157, 100], t: [133, 76], sweep: 0 }, // design library, left
+  { h: [262, 100], c: [238, 100], t: [262, 76], sweep: 1 }, // design library, right
+  { h: [128, 104], c: [128, 122], t: [110, 104], sweep: 1 }, // drawing board, from the lobby
+  { h: [271, 104], c: [271, 122], t: [289, 104], sweep: 0 }, // archives, from the lobby
   { h: [173, 359], c: [199.5, 359], t: [173, 332.5], sweep: 0 }, // main door, left leaf
   { h: [226, 359], c: [199.5, 359], t: [226, 332.5], sweep: 1 }, // main door, right leaf
 ];
