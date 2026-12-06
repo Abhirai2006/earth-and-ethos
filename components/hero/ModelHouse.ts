@@ -27,6 +27,7 @@ const D2R = Math.PI / 180;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const range = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** three.js ACES filmic, same constants as its shader: scene-linear in, display-linear out. */
@@ -114,6 +115,10 @@ export class ModelHouse {
   private nightLights: { light: THREE.Light; base: number }[] = [];
   private lamps: { light: THREE.Light; base: number }[] = [];
   private shrineSpot?: THREE.SpotLight;
+  private stars?: THREE.Points;
+  private lastAtmos = -1;
+  /** 0 = day/evening, 1 = full night; drives the soundscape */
+  onAtmosphere?: (night: number) => void;
   private lightPool = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -490,6 +495,52 @@ export class ModelHouse {
       spot([-10.2, 0.15, 5.5], [-9.2, 3.6, 5.5], 70, 0.45, 8);
       spot([10.2, 0.15, 5.5], [9.2, 3.6, 5.5], 70, 0.45, 8);
       spot([-15.3, 0.12, 9.6], [-16, 4.4, 9], 70, 0.6, 9);
+      spot([16.8, 0.12, 7.6], [17.5, 4.2, 7], 60, 0.6, 9);
+      // eave downlights washing the front wall beyond the porch
+      spot([-7.4, FLOOR + 2.9, 9.0], [-7.4, 0.2, 8.6], 30, 0.7, 6);
+      spot([7.4, FLOOR + 2.9, 9.0], [7.4, 0.2, 8.6], 30, 0.7, 6);
+    }
+    // the courtyard tree, uplit from the courtyard floor
+    spot([1.3, 0.08, 1.0], [0, 3.6, -0.3], 70, 0.55, 7);
+    if (hq) spot([-1.2, 0.08, -1.6], [0, 3.6, -0.3], 50, 0.55, 7);
+    // brass lanterns on the two front porch pillars (glow only, no extra light cost)
+    {
+      const lantern = new THREE.CylinderGeometry(0.06, 0.075, 0.2, 12);
+      this.disposables.push(lantern);
+      const lm = this.glow(0xff9d4a); // deeper amber than the bollards: an oil-lamp tone
+      for (const x of [-2.05, 2.05]) {
+        const l = new THREE.Mesh(lantern, lm);
+        l.position.set(x * 0.93, FLOOR + 1.95, 11.05);
+        W.add(l);
+      }
+    }
+    // stars, coming out with the night
+    {
+      const n = hq ? 1400 : 700;
+      const pos = new Float32Array(n * 3), size = new Float32Array(n);
+      const rnd = this.rngFor(911);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * Math.PI * 2, y = 0.08 + Math.pow(rnd(), 0.8) * 0.92, r = Math.sqrt(1 - y * y);
+        pos.set([Math.cos(a) * r * 900, y * 900, Math.sin(a) * r * 900], i * 3);
+        size[i] = 0.8 + Math.pow(rnd(), 3) * 2.4;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+      const m = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        uniforms: { uA: { value: 0 }, uPx: { value: this.renderer.getPixelRatio() } },
+        vertexShader: `attribute float aSize; uniform float uPx; varying float vS;
+          void main(){ vS = aSize; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uPx; }`,
+        fragmentShader: `uniform float uA; varying float vS;
+          void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d) * uA * (0.35 + vS * 0.25); gl_FragColor = vec4(vec3(0.9, 0.93, 1.0) * 6.0, a); }`,
+      });
+      this.disposables.push(g, m);
+      this.stars = new THREE.Points(g, m);
+      this.stars.frustumCulled = false;
+      W.add(this.stars);
     }
     // inside: warm lamps in the verandah and the entrance hall, on from the evening
     const lampAt = (x: number, z: number, base: number) => {
@@ -499,11 +550,14 @@ export class ModelHouse {
       this.lamps.push({ light: l, base });
     };
     lampAt(0, 6.4, 7);
-    lampAt(-4.5, 1.8, 6);
-    lampAt(4.5, 1.8, 6);
+    lampAt(-3.7, 1.8, 6);
+    lampAt(3.7, 1.8, 6);
     if (hq) {
-      lampAt(-4.5, -4.2, 5);
-      lampAt(4.5, -4.2, 5);
+      lampAt(-3.7, -4.2, 5);
+      lampAt(3.7, -4.2, 5);
+      // lamps in the front rooms, so the windows glow from the garden
+      lampAt(-6.6, 5.0, 5);
+      lampAt(6.6, 5.0, 5);
     }
     // the studio's shrine wall: a spot from the hall ceiling on the brass Ganesha
     // and the sign; gentle by day, warmer at night
@@ -682,16 +736,19 @@ export class ModelHouse {
   // ── the sun: morning to golden hour while the house goes up
   private updateSun(t: number, force = false) {
     const k = smooth(range(t, 0.12, 0.5));
-    const elev = (lerp(50, 24, k) - this.nightK * 31) * D2R;
+    // at night the sun keeps sinking: golden and low first, below the horizon last
+    const elev = lerp(lerp(50, 24, k), -9, this.nightK) * D2R;
     const az = (lerp(62, -40, k) - this.nightK * 14) * D2R;
     this.sunDir.set(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az)).normalize();
     for (const s of [this.sky, this.envSky]) s.material.uniforms.sunPosition.value.copy(this.sunDir);
-    const lightDir = this.sunDir.clone().lerp(this.moonDir, smooth(clamp(this.nightK * 1.4))).normalize();
+    // the key light is the sun until it has nearly set (and is faint), then the moon:
+    // the switch happens while it is dim, so shadows never jump
+    const lightDir = this.nightK < 0.76 ? this.sunDir : this.moonDir;
     this.sun.position.copy(this.sun.target.position).addScaledVector(lightDir, 60);
     const warm = 1 - clamp((elev / D2R - 22) / 26);
     this.sun.color.setRGB(lerp(1, 0.62, this.nightK), lerp(lerp(0.95, 0.7, warm), 0.72, this.nightK), lerp(lerp(0.88, 0.46, warm), 1.0, this.nightK));
     for (const s of [this.sky, this.envSky]) s.material.uniforms.turbidity.value = lerp(4.5, 9, warm);
-    const key = `${Math.round(elev / D2R / (this.hq ? 3 : 8))}:${Math.round(az / D2R / (this.hq ? 4 : 12))}`;
+    const key = `${Math.round(elev / D2R / (this.hq ? 1.5 : 4))}:${Math.round(az / D2R / (this.hq ? 3 : 8))}`;
     if (force || key !== this.lastEnvKey) {
       this.lastEnvKey = key;
       const old = this.envRT;
@@ -731,20 +788,32 @@ export class ModelHouse {
     for (const g of this.glass) g.opacity = clamp((T - 0.85) / 0.15) * 0.35;
 
     // 3. sun and sky; night arrives with the evening part of the time-lapse
-    this.nightK = this.nightBlend * smooth(range(t, 0.3, 0.5));
+    // a long, gentle dusk across the build and the walk to the porch
+    this.nightK = this.nightBlend * smoother(range(t, 0.2, 0.68));
     this.updateSun(t);
     const k = smooth(range(t, 0.12, 0.5));
-    this.sun.intensity = lerp(lerp(5.2, 4.6, k), 0.45, this.nightK);
+    const sunPart = 1 - smooth(range(this.nightK, 0.45, 0.76));
+    const moonPart = smooth(range(this.nightK, 0.76, 0.98));
+    this.sun.intensity = lerp(5.2, 4.6, k) * lerp(1, 0.6, smooth(range(this.nightK, 0, 0.45))) * sunPart + 0.45 * moonPart;
     this.hemi.intensity = lerp(lerp(0.22, 0.16, k), 0.06, this.nightK);
     const fog = this.scene.fog as THREE.Fog;
     fog.color.setRGB(lerp(lerp(0.78, 0.86, k), 0.06, this.nightK), lerp(lerp(0.8, 0.72, k), 0.08, this.nightK), lerp(lerp(0.82, 0.6, k), 0.13, this.nightK));
 
     // 4. evening lamps inside, outdoor lights only at night
     const lamps = Math.max(smooth(range(t, 0.44, 0.6)), this.nightK);
-    for (const n of this.nightLights) n.light.intensity = n.base * this.nightK;
+    // outdoor lights switch on one after another as it gets dark
+    this.nightLights.forEach((n, i) => (n.light.intensity = n.base * smooth(range(this.nightK, 0.3 + (i % 5) * 0.06, 0.62 + (i % 5) * 0.06))));
+    if (this.stars) {
+      (this.stars.material as THREE.ShaderMaterial).uniforms.uA.value = smooth(range(this.nightK, 0.7, 1));
+      this.stars.visible = this.nightK > 0.7;
+    }
+    if (this.onAtmosphere && Math.abs(this.nightK - this.lastAtmos) > 0.01) {
+      this.lastAtmos = this.nightK;
+      this.onAtmosphere(this.nightK);
+    }
     for (const n of this.lamps) n.light.intensity = n.base * lamps;
-    for (const g of this.glows) g.emissiveIntensity = this.nightK * 4.5;
-    this.lightPool.uniforms.uA.value = this.nightK;
+    for (const g of this.glows) g.emissiveIntensity = smooth(range(this.nightK, 0.35, 0.75)) * 4.5;
+    this.lightPool.uniforms.uA.value = smooth(range(this.nightK, 0.35, 0.75));
     if (this.shrineSpot) this.shrineSpot.intensity = lerp(3, 6.5, this.nightK);
     if (this.bloom) this.bloom.strength = 0.05 + lamps * 0.3;
 
@@ -858,7 +927,7 @@ export class ModelHouse {
       }
     } else this.slowFrames = 0;
     this.uTime.value = this.clock;
-    this.nightBlend += (this.nightTarget - this.nightBlend) * (1 - Math.exp(-dt / 700));
+    this.nightBlend += (this.nightTarget - this.nightBlend) * (1 - Math.exp(-dt / 1400));
     if (Math.abs(this.nightTarget - this.nightBlend) < 0.001) this.nightBlend = this.nightTarget;
     const k = 1 - Math.exp(-dt / 150);
     this.p += (this.target - this.p) * k;
