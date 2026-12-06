@@ -397,8 +397,9 @@ export class ModelHouse {
     this.windMaterial(leafMat, 0.12, 1.0);
     const bark = this.std(0x5a4636, undefined, { roughness: 0.95 });
     this.disposables.push(leafMat);
-    const trees: [number, number, number][] = [[-16, 9, 1.5], [-19, -6, 1.8], [17.5, 7, 1.4], [19.5, -8, 1.9], [-6, -19, 2.0], [9, -19, 1.7], [-14, 23, 1.1], [13.5, 24, 1.2]];
-    trees.forEach(([x, z, s], i) => this.tree(W, x, z, s, bark, leafMat, hq ? 480 : 200, 31 + i));
+    // fewer trees, with fuller canopies, set back from the house and the path
+    const trees: [number, number, number][] = [[-16.5, 8.5, 1.6], [17.5, 6.5, 1.5], [-20, -7, 1.9], [21, -9, 1.9], [-7, -20, 2.1], [10, -20.5, 1.8]];
+    trees.forEach(([x, z, s], i) => this.tree(W, x, z, s, bark, leafMat, hq ? 950 : 340, 31 + i));
 
     // the horizon: a ring of distant trees, softened by the haze
     {
@@ -462,6 +463,7 @@ export class ModelHouse {
         const x = Math.cos(a) * rr * 1.15, z = Math.sin(a) * rr * 1.1;
         if (x > -10.6 && x < 10.6 && z > -12 && z < 12.4) continue; // the house and porch
         if (Math.abs(x + 0.15) < 1.5 && z > 12 && z < 25.5) continue; // the path
+        if (Math.abs(x) < 15.5 && z > 11 && z < 30) continue; // the front lawn has its own short grass
         o.position.set(x, 0, z);
         o.rotation.set(0, rnd() * Math.PI, 0);
         const s = 0.6 + rnd() * 0.8;
@@ -473,6 +475,92 @@ export class ModelHouse {
       }
       grass.receiveShadow = true;
       W.add(grass);
+    }
+
+    // the front lawn: short, dense blades either side of the path (the long blades read as needles up close)
+    {
+      const count = hq ? 18000 : 5000;
+      const blade = new THREE.PlaneGeometry(0.03, 0.22, 1, 3);
+      const bp = blade.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < bp.count; i++) {
+        const y = bp.getY(i) + 0.11;
+        bp.setXYZ(i, bp.getX(i) * (1 - y / 0.25), y, Math.pow(y, 2) * 0.3);
+      }
+      const bn = blade.attributes.normal as THREE.BufferAttribute;
+      for (let i = 0; i < bn.count; i++) bn.setXYZ(i, 0, 1, 0);
+      this.disposables.push(blade);
+      const lmat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
+      this.windMaterial(lmat, 0.05, 0.22);
+      this.disposables.push(lmat);
+      const lawn = new THREE.InstancedMesh(blade, lmat, count);
+      const rnd = this.rngFor(23);
+      const col = new THREE.Color();
+      const o = new THREE.Object3D();
+      let n = 0;
+      while (n < count) {
+        const x = (rnd() - 0.5) * 30, z = 11.6 + rnd() * 18;
+        if (Math.abs(x + 0.15) < 1.15 && z < 25.6) continue; // the path
+        if (Math.abs(x) < 3.4 && z < 12.2) continue; // the porch steps
+        o.position.set(x, 0, z);
+        o.rotation.set(0, rnd() * Math.PI, 0);
+        const sc = 0.6 + rnd() * 0.7;
+        o.scale.set(1, sc, 1);
+        o.updateMatrix();
+        lawn.setMatrixAt(n, o.matrix);
+        col.setRGB(0.2 + rnd() * 0.08, 0.33 + rnd() * 0.1, 0.11 + rnd() * 0.05);
+        lawn.setColorAt(n++, col);
+      }
+      lawn.receiveShadow = true;
+      W.add(lawn);
+    }
+
+    // the urli in the courtyard (from the architect's plan): a carved stone bowl of water
+    // with marigolds, jasmine and rose petals floating on it
+    {
+      const stone = this.std(0x5f5b55, undefined, { roughness: 0.62 });
+      stone.clippingPlanes = [this.rise];
+      const prof = [[0, 0], [0.3, 0], [0.32, 0.05], [0.24, 0.11], [0.28, 0.15], [0.52, 0.3], [0.6, 0.42], [0.58, 0.45], [0.5, 0.34], [0.28, 0.2], [0, 0.2]]
+        .map(([r, y]) => new THREE.Vector2(r, y));
+      const bowlGeo = new THREE.LatheGeometry(prof, 56);
+      this.disposables.push(bowlGeo);
+      // a short pedestal lifts the bowl so it reads from the verandah above the sunken courtyard
+      const urli = new THREE.Group();
+      urli.position.set(0, 0.38, -0.3);
+      urli.scale.setScalar(1.3);
+      const pedGeo = new THREE.CylinderGeometry(0.3, 0.36, 0.38, 40);
+      this.disposables.push(pedGeo);
+      const ped = new THREE.Mesh(pedGeo, stone);
+      ped.position.set(0, 0.19, -0.3);
+      ped.castShadow = ped.receiveShadow = true;
+      const bowl = new THREE.Mesh(bowlGeo, stone);
+      bowl.castShadow = bowl.receiveShadow = true;
+      const water = new THREE.Mesh(new THREE.CircleGeometry(0.52, 48), new THREE.MeshStandardMaterial({ color: 0x1b2828, roughness: 0.04, metalness: 0.2, envMapIntensity: 1.5, clippingPlanes: [this.rise] }));
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(0, 0.395, 0);
+      this.disposables.push(water.geometry, water.material as THREE.Material);
+      const petal = new THREE.IcosahedronGeometry(0.034, 1);
+      this.disposables.push(petal);
+      const fm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, clippingPlanes: [this.rise] });
+      this.disposables.push(fm);
+      const n = 34;
+      const flowers = new THREE.InstancedMesh(petal, fm, n);
+      const rnd = this.rngFor(57);
+      const o = new THREE.Object3D();
+      const col = new THREE.Color();
+      const tones = [0xe8871e, 0xf0a51f, 0xf5f0e6, 0xb3262e]; // marigold, yellow marigold, jasmine, rose
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.42;
+        const k = i % 4;
+        o.position.set(Math.cos(a) * r, 0.41, Math.sin(a) * r);
+        const sc = k === 2 ? 0.55 : k === 3 ? 0.7 : 1 + rnd() * 0.3;
+        o.scale.set(sc, sc * (k === 3 ? 0.25 : 0.55), sc);
+        o.rotation.y = rnd() * Math.PI;
+        o.updateMatrix();
+        flowers.setMatrixAt(i, o.matrix);
+        flowers.setColorAt(i, col.set(tones[k]));
+      }
+      urli.add(bowl, water, flowers);
+      W.add(ped, urli);
     }
 
     // outdoor lighting, warm 2700K, only at night (positions follow the house)
@@ -508,7 +596,10 @@ export class ModelHouse {
     {
       const lantern = new THREE.CylinderGeometry(0.06, 0.075, 0.2, 12);
       this.disposables.push(lantern);
-      const lm = this.glow(0xff9d4a); // deeper amber than the bollards: an oil-lamp tone
+      // brass lanterns by day, an oil-lamp amber glow at night
+      const lm = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.75, roughness: 0.35, emissive: 0xff9d4a, emissiveIntensity: 0 });
+      this.glows.push(lm);
+      this.disposables.push(lm);
       for (const x of [-2.05, 2.05]) {
         const l = new THREE.Mesh(lantern, lm);
         l.position.set(x * 0.93, FLOOR + 1.95, 11.05);
@@ -587,7 +678,7 @@ export class ModelHouse {
       tube([start, mid, end], 0.055 * s);
       ends.push(end);
     }
-    const cardGeo = new THREE.PlaneGeometry(0.95 * s, 0.95 * s);
+    const cardGeo = new THREE.PlaneGeometry(0.8 * s, 0.8 * s);
     this.disposables.push(cardGeo);
     const cards = new THREE.InstancedMesh(cardGeo, leafMat, leaves);
     const o = new THREE.Object3D();
@@ -602,7 +693,8 @@ export class ModelHouse {
       o.scale.set(sc, sc, sc);
       o.updateMatrix();
       cards.setMatrixAt(i, o.matrix);
-      col.setScalar((0.5 + 0.55 * (r / (1.25 * s))) * (0.85 + rnd() * 0.35));
+      const v = (0.48 + 0.55 * (r / (1.25 * s))) * (0.82 + rnd() * 0.36);
+      col.setRGB(v * (0.88 + rnd() * 0.12), v, v * (0.78 + rnd() * 0.14)); // varied greens, darker inside
       cards.setColorAt(i, col);
     }
     cards.castShadow = true;
@@ -629,13 +721,19 @@ export class ModelHouse {
 
     const plaster = new THREE.MeshStandardMaterial({ color: 0xb9a68f, roughness: 0.92 });
     this.disposables.push(plaster);
+    // parts exported without a material take the model's own lime plaster (texture and all)
+    let lime: THREE.Material = plaster;
+    model.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.material as THREE.Material)?.name === "Plaster_02_1K") lime = m.material as THREE.Material;
+    });
     const arch: THREE.Mesh[] = [];
     model.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       this.disposables.push(m.geometry);
       // a part exported without a material would render as bare metal: give it lime plaster
-      if (!m.material || (Array.isArray(m.material) && !m.material.length)) m.material = plaster;
+      if (!m.material || (Array.isArray(m.material) && !m.material.length)) m.material = lime;
       const mat = m.material as THREE.MeshStandardMaterial;
       const name = mat.name || "";
       // the model's own site plate is replaced by the lawn and path
@@ -650,6 +748,14 @@ export class ModelHouse {
         mat.metalness = 1;
         mat.roughness = 0.32;
         mat.envMapIntensity = 1.6;
+      } else if (/Brick 02/.test(name)) {
+        // the outer brick walls: the same brick, a little deeper in tone
+        mat.color.multiplyScalar(0.74);
+      } else if (/A01_Blush_Petal/.test(name)) {
+        // "Earth & Ethos" and the tagline on the shrine wall (and the dark block of the mark):
+        // the brand's deep charcoal, so the name reads clearly on the brick
+        mat.color.set(0x2c3232);
+        mat.roughness = 0.5;
       } else if (/Metal_06/.test(name)) {
         // the gable louvres, rafter ends and brackets: a quiet grey instead of white
         mat.color.setRGB(0.24, 0.24, 0.23);
@@ -658,10 +764,14 @@ export class ModelHouse {
         // the stone panels beside the front door: same texture, a deeper tone
         mat.color.multiplyScalar(0.62);
       } else if (/Glass/.test(name)) {
+        // clear glass: a faint dark tint and crisp reflections of the sky, not a frosted sheet
         mat.transparent = true;
         mat.opacity = 0;
         mat.depthWrite = false;
-        mat.roughness = 0.05;
+        mat.color.set(0x1f2b2c);
+        mat.roughness = 0.02;
+        mat.metalness = 0;
+        mat.envMapIntensity = 1.6;
         this.glass.push(mat);
       } else {
         mat.envMapIntensity = 0.9;
@@ -793,7 +903,7 @@ export class ModelHouse {
     const T = range(t, 0.13, 0.46);
     const h = T * (ROOF_TOP + 0.2);
     this.rise.constant = T >= 1 ? 1e4 : T <= 0 ? -1 : Math.floor(h / COURSE) * COURSE;
-    for (const g of this.glass) g.opacity = clamp((T - 0.85) / 0.15) * 0.35;
+    for (const g of this.glass) g.opacity = clamp((T - 0.85) / 0.15) * 0.16;
 
     // 3. sun and sky; night arrives with the evening part of the time-lapse
     // a long, gentle dusk across the build and the walk to the porch
