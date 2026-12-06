@@ -31,6 +31,7 @@ export default function Hero() {
   const houseRef = useRef<import("./ModelHouse").ModelHouse | null>(null);
   const amb = useRef<Ambience | null>(null);
   const place = useRef({ inside: 0, present: 1 });
+  const nightAudio = useRef(0); // 0 = day/evening, 1 = night, from the scene's own dusk
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !hasWebGL2()) {
@@ -87,6 +88,10 @@ export default function Hero() {
       house.setNight(n, true);
       setNight(n);
       house.onReady = () => setReady(true);
+      house.onAtmosphere = (k) => {
+        nightAudio.current = k;
+        amb.current?.setNight(k);
+      };
       house.onFail = () => {
         io.disconnect();
         house?.dispose();
@@ -123,6 +128,7 @@ export default function Hero() {
     if (sound) amb.current.disable();
     else {
       await amb.current.enable();
+      amb.current.setNight(nightAudio.current);
       amb.current.setPlace(place.current.inside, place.current.present);
     }
     setSound(!sound);
