@@ -59,6 +59,49 @@ console.log('opaque materials', opaque, 'of', root.listMaterials().length);
   }
   console.log('courtyard tree parts removed', tree);
 }
+// the two speckled-stone dado panels either side of the front door get their own material
+// ("Marble_06_dado"), so the site can darken just them; they share a mesh with the pillars and
+// the stone fins, so their triangles are split out by position (model metres)
+{
+  const { getBounds } = await import('@gltf-transform/core');
+  let moved = 0;
+  for (const n of root.listNodes()) {
+    const m = n.getMesh(); if (!m) continue;
+    const b = getBounds(n);
+    if (b.max[0] - b.min[0] < 10) continue;
+    const W = n.getWorldMatrix();
+    for (const p of m.listPrimitives()) {
+      const mat = p.getMaterial();
+      if (!mat || mat.getName() !== 'Marble_06_1K' || !p.getIndices()) continue;
+      const pos = p.getAttribute('POSITION'), idx = p.getIndices();
+      const keep = [], dado = [], v = [];
+      for (let i = 0; i < idx.getCount(); i += 3) {
+        let cx = 0, cy = 0, cz = 0;
+        for (let k = 0; k < 3; k++) {
+          pos.getElement(idx.getScalar(i + k), v);
+          cx += W[0] * v[0] + W[4] * v[1] + W[8] * v[2] + W[12];
+          cy += W[1] * v[0] + W[5] * v[1] + W[9] * v[2] + W[13];
+          cz += W[2] * v[0] + W[6] * v[1] + W[10] * v[2] + W[14];
+        }
+        cx /= 3; cy /= 3; cz /= 3;
+        const tri = [idx.getScalar(i), idx.getScalar(i + 1), idx.getScalar(i + 2)];
+        if (cx > 11.8 && cx < 17.7 && cz > -7.5 && cz < -5.5 && cy < 1.6) dado.push(...tri); else keep.push(...tri);
+      }
+      if (!dado.length) continue;
+      const IA = idx.getArray().constructor;
+      idx.setArray(new IA(keep));
+      const dp = p.clone().setIndices(doc.createAccessor().setType('SCALAR').setArray(new IA(dado)).setBuffer(idx.getBuffer()));
+      // same stone texture, about 45% darker (also keeps it distinct, so it is never merged back)
+      const dm = mat.clone().setName('Marble_06_dado');
+      const f = dm.getBaseColorFactor();
+      dm.setBaseColorFactor([f[0] * 0.55, f[1] * 0.55, f[2] * 0.55, f[3]]);
+      dp.setMaterial(dm);
+      m.addPrimitive(dp);
+      moved += dado.length / 3;
+    }
+  }
+  console.log('dado panel triangles split out', moved);
+}
 // keep the names we need for the shrine pieces as separate nodes
 const keep = /statue|Earth & Ethos|Deepam/;
 for (const n of root.listNodes()) if (keep.test(n.getName())) n.setExtras({ keep: true });
