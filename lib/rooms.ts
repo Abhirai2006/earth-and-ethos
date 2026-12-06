@@ -8,7 +8,7 @@ export const rooms: Room[] = [
   { id: "founder", room: "Study", label: "The founder", x: 20, y: 248, w: 108, h: 111 },
   { id: "built", room: "Gallery", label: "Completed works", x: 20, y: 125, w: 108, h: 123 },
   { id: "drawing-board", room: "Drawing board", label: "Ongoing works", x: 20, y: 20, w: 108, h: 105 },
-  { id: "details", room: "Design library", label: "Details", x: 128, y: 20, w: 143, h: 105 },
+  { id: "details", room: "Design library", label: "Details", x: 128, y: 20, w: 143, h: 80 },
   { id: "guestbook", room: "Guest lounge", label: "Kind words", x: 271, y: 125, w: 109, h: 123 },
   { id: "desk", room: "Front desk", label: "Contact", x: 271, y: 248, w: 109, h: 111 },
 ];
