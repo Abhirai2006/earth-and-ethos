@@ -48,6 +48,16 @@ console.log('opaque materials', opaque, 'of', root.listMaterials().length);
     if (isLeaf) { n.setMesh(null); removed++; }
   }
   console.log('door leaves removed', removed);
+  // the courtyard tree (trunk, branches, leaves and its little ground patch): removed so the
+  // courtyard is open to the sky. Everything that lies wholly inside the planted bed goes;
+  // the courtyard paving, steps and pillars sit outside this box and stay.
+  let tree = 0;
+  for (const n of root.listNodes()) {
+    const m = n.getMesh(); if (!m) continue;
+    const b = getBounds(n);
+    if (b.min[0] > 12.8 && b.max[0] < 17.0 && b.min[2] > -18.3 && b.max[2] < -12.9 && b.min[1] > -0.7) { n.setMesh(null); tree++; }
+  }
+  console.log('courtyard tree parts removed', tree);
 }
 // keep the names we need for the shrine pieces as separate nodes
 const keep = /statue|Earth & Ethos|Deepam/;
