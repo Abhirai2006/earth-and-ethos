@@ -1,0 +1,95 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { dedup, flatten, join, weld, simplifyPrimitive, textureCompress, prune, reorder, quantize, normals, metalRough } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import sharp from 'sharp';
+// Optimises the architect's SketchUp export (glTF Binary) for the website.
+// Usage (from the project folder):
+//   npm i --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer
+//   node scripts/optimize-model.mjs "<export>.glb" public/models/house-web.glb 1024 0.5
+//   node scripts/optimize-model.mjs "<export>.glb" public/models/house-lite.glb 512 0.3
+// Arguments: input, output, texture size in px, and a detail level (below 0.4 = the lighter phone version).
+const [,, input, output, texSize, ratio] = process.argv;
+await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+const doc = await io.read(input);
+const root = doc.getRoot();
+// SketchUp's exporter writes specular/glossiness materials; three.js reads metal/roughness
+await doc.transform(metalRough(), dedup());
+// 0. the SketchUp → glTF converter set IOR 1000 (a mirror) on every material: drop it,
+//    and the specular override with it, so surfaces reflect like ordinary dielectrics
+for (const ext of root.listExtensionsUsed()) {
+  if (ext.extensionName === 'KHR_materials_ior' || ext.extensionName === 'KHR_materials_specular') ext.dispose();
+}
+// 1. solid materials: no alpha cut-out unless the texture really has transparency
+let opaque = 0;
+for (const m of root.listMaterials()) {
+  const t = m.getBaseColorTexture();
+  let hasAlpha = false;
+  if (t && t.getMimeType() === 'image/png') {
+    const st = await sharp(Buffer.from(t.getImage())).stats();
+    hasAlpha = st.channels.length === 4 && st.channels[3].min < 250;
+  }
+  if (!hasAlpha && m.getAlphaMode() !== 'BLEND') { m.setAlphaMode('OPAQUE'); opaque++; }
+  if (hasAlpha) { m.setAlphaMode('MASK'); m.setAlphaCutoff(0.5); m.setDoubleSided(true); }
+}
+console.log('opaque materials', opaque, 'of', root.listMaterials().length);
+// keep the names we need for the shrine pieces as separate nodes
+const keep = /statue|Earth & Ethos|Deepam/;
+for (const n of root.listNodes()) if (keep.test(n.getName())) n.setExtras({ keep: true });
+await doc.transform(dedup(), flatten());
+// 2. tiny, dense parts (turned pillar rings, statue, lamps) were exported as loose
+//    triangles; drop their per-face data so they reconnect, simplify, then re-shade.
+//    They take a plain colour averaged from their own texture.
+const lite = +ratio < 0.4;
+const rule = (mat, name, tris) => {
+  if (/Metal_10/.test(mat) && tris > 2000) return lite ? 0.08 : 0.15; // statue and lamps
+  if (/Marble_06/.test(mat) && tris > 2000) return lite ? 0.06 : 0.12; // pillar mouldings
+  return null;
+};
+const plain = new Map();
+const plainOf = async (m) => {
+  if (plain.has(m)) return plain.get(m);
+  const c = m.clone().setName(m.getName() + '_plain');
+  const t = m.getBaseColorTexture();
+  if (t) {
+    const st = await sharp(Buffer.from(t.getImage())).stats();
+    const f = m.getBaseColorFactor();
+    const lin = (v) => Math.pow(v / 255, 2.2);
+    c.setBaseColorFactor([lin(st.channels[0].mean) * f[0], lin(st.channels[1].mean) * f[1], lin(st.channels[2].mean) * f[2], 1]);
+    c.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);
+  }
+  plain.set(m, c);
+  return c;
+};
+const targets = [];
+for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) {
+  const t = (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
+  const r = rule(p.getMaterial()?.getName() || '', '', t);
+  if (!r) continue;
+  for (const sem of p.listSemantics()) if (sem !== 'POSITION') p.setAttribute(sem, null);
+  p.setMaterial(await plainOf(p.getMaterial()));
+  targets.push([p, r]);
+}
+await doc.transform(weld());
+let before = 0, after = 0;
+for (const [p, r] of targets) {
+  before += p.getIndices().getCount() / 3;
+  simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: r, error: 0.01, lockBorder: false });
+  after += p.getIndices().getCount() / 3;
+}
+console.log('detail parts', targets.length, 'tris', before | 0, '->', after | 0);
+await doc.transform(normals({ overwrite: false }));
+// 3. merge everything that shares a material into one draw call, except the shrine pieces
+for (const n of root.listNodes()) if (!n.getExtras().keep) n.setName('');
+await doc.transform(
+  join({ keepNamed: true }),
+  prune(),
+  textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [+texSize, +texSize], quality: 80 }),
+  reorder({ encoder: MeshoptEncoder }),
+  quantize(),
+);
+doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+await io.write(output, doc);
+let tris = 0; for (const m of root.listMeshes()) for (const p of m.listPrimitives()) tris += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
+console.log('meshes', root.listMeshes().length, 'nodes', root.listNodes().length, 'tris', tris | 0);
