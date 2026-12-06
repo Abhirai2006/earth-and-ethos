@@ -28,7 +28,7 @@ export default function Hero() {
   const [started, setStarted] = useState(false);
   const [sound, setSound] = useState(false);
   const [night, setNight] = useState(false);
-  const houseRef = useRef<import("./RealHouse").RealHouse | null>(null);
+  const houseRef = useRef<import("./ModelHouse").ModelHouse | null>(null);
   const amb = useRef<Ambience | null>(null);
   const place = useRef({ inside: 0, present: 1 });
 
@@ -42,7 +42,7 @@ export default function Hero() {
     const el = section.current!;
     const cv = canvas.current!;
     const mobile = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
-    let house: import("./RealHouse").RealHouse | null = null;
+    let house: import("./ModelHouse").ModelHouse | null = null;
     let disposed = false;
 
     const progress = () => {
@@ -74,10 +74,10 @@ export default function Hero() {
       { rootMargin: "100px" },
     );
 
-    import("./RealHouse").then(({ RealHouse }) => {
+    import("./ModelHouse").then(({ ModelHouse }) => {
       if (disposed) return;
       try {
-        house = new RealHouse(cv, { mobile });
+        house = new ModelHouse(cv, { mobile });
       } catch {
         setMode("static");
         return;
@@ -99,7 +99,7 @@ export default function Hero() {
       paint();
       io.observe(el);
       house.start();
-      setReady(true); // the line drawing needs no textures; show it straight away
+      // the canvas fades in over the placeholder drawing once the model has loaded (onReady)
     });
 
     window.addEventListener("scroll", paint, { passive: true });
