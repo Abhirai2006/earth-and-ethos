@@ -34,6 +34,21 @@ for (const m of root.listMaterials()) {
   if (hasAlpha) { m.setAlphaMode('MASK'); m.setAlphaCutoff(0.5); m.setDoubleSided(true); }
 }
 console.log('opaque materials', opaque, 'of', root.listMaterials().length);
+// remove the two open teak door leaves at the front door, so the doorway reads clear
+// (frame and glass stay; found as thin 0.5 x 2.7 x 0.8 m boxes inside the porch opening)
+{
+  const { getBounds } = await import('@gltf-transform/core');
+  let removed = 0;
+  for (const n of root.listNodes()) {
+    const m = n.getMesh(); if (!m) continue;
+    const b = getBounds(n);
+    const sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
+    const isLeaf = m.listPrimitives().every((p) => /Wood 01, Brick Bond/.test(p.getMaterial()?.getName() || ''))
+      && b.min[0] > 13.5 && b.max[0] < 16 && b.min[2] > -7.6 && b.max[2] < -6.2 && sx < 0.6 && sz > 0.6 && sy > 2.5;
+    if (isLeaf) { n.setMesh(null); removed++; }
+  }
+  console.log('door leaves removed', removed);
+}
 // keep the names we need for the shrine pieces as separate nodes
 const keep = /statue|Earth & Ethos|Deepam/;
 for (const n of root.listNodes()) if (keep.test(n.getName())) n.setExtras({ keep: true });
