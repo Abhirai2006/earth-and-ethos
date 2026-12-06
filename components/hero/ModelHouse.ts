@@ -248,7 +248,8 @@ export class ModelHouse {
       this.gtao.blendIntensity = 0.85;
       this.gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 });
       this.composer.addPass(this.gtao);
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.05, 0.45, 3.2);
+      // threshold high enough that only lamps and lit windows glow, never sunlit walls
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0, 0.4, 7);
       this.composer.addPass(this.bloom);
     }
     this.composer.addPass(new OutputPass());
@@ -262,8 +263,8 @@ export class ModelHouse {
           vec4 c = texture2D(tDiffuse, vUv);
           vec3 col = c.rgb;
           float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-          col = mix(col, col * col * (3.0 - 2.0 * col), 0.16 * uK);
-          col += uK * (vec3(0.016, 0.007, -0.012) * smoothstep(0.4, 1.0, l) + vec3(-0.006, 0.0, 0.01) * (1.0 - smoothstep(0.0, 0.3, l)));
+          col = mix(col, col * col * (3.0 - 2.0 * col), 0.1 * uK);
+          col += uK * (vec3(0.006, 0.003, -0.005) * smoothstep(0.4, 1.0, l) + vec3(-0.004, 0.0, 0.006) * (1.0 - smoothstep(0.0, 0.3, l)));
           vec2 q = vUv - 0.5;
           col *= 1.0 - uK * 0.55 * dot(q, q);
           col += (h(vUv * 1371.0 + fract(uT) * 97.0) - 0.5) * 0.022;
@@ -747,7 +748,7 @@ export class ModelHouse {
     this.sun.position.copy(this.sun.target.position).addScaledVector(lightDir, 60);
     const warm = 1 - clamp((elev / D2R - 22) / 26);
     this.sun.color.setRGB(lerp(1, 0.62, this.nightK), lerp(lerp(0.95, 0.7, warm), 0.72, this.nightK), lerp(lerp(0.88, 0.46, warm), 1.0, this.nightK));
-    for (const s of [this.sky, this.envSky]) s.material.uniforms.turbidity.value = lerp(4.5, 9, warm);
+    for (const s of [this.sky, this.envSky]) s.material.uniforms.turbidity.value = lerp(3.4, 5.6, warm); // clear air, not milky haze
     const key = `${Math.round(elev / D2R / (this.hq ? 1.5 : 4))}:${Math.round(az / D2R / (this.hq ? 3 : 8))}`;
     if (force || key !== this.lastEnvKey) {
       this.lastEnvKey = key;
@@ -815,7 +816,7 @@ export class ModelHouse {
     for (const g of this.glows) g.emissiveIntensity = smooth(range(this.nightK, 0.35, 0.75)) * 4.5;
     this.lightPool.uniforms.uA.value = smooth(range(this.nightK, 0.35, 0.75));
     if (this.shrineSpot) this.shrineSpot.intensity = lerp(3, 6.5, this.nightK);
-    if (this.bloom) this.bloom.strength = 0.05 + lamps * 0.3;
+    if (this.bloom) this.bloom.strength = smooth(range(this.nightK, 0.3, 0.8)) * 0.32; // night lamps only
 
     // 5. camera: a walk, with footsteps only while you are moving
     const u = this.pathU(t);
