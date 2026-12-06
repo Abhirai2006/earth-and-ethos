@@ -877,7 +877,7 @@ html.no-intro .intro {
   position: relative;
   height: 100svh;
   min-height: 560px;
-  background: var(--print) url("/images/brand/hero-house-poster-3-1920.webp") center / cover no-repeat;
+  background: var(--print) url("/images/brand/hero-house-poster-4-1920.webp") center / cover no-repeat;
 }
 .hero[data-mode="static"] .hero__canvas,
 .hero[data-mode="static"] .hero__cue,
