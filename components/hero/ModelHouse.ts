@@ -181,7 +181,7 @@ export class ModelHouse {
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.08, 4000);
     const far = this.hq ? 1 : 1.2;
     // aerial → round to the front → up the path → porch → doorway → shrine
-    // wall → past the armchairs in the sitting area → into the west verandah → across the courtyard
+    // wall → past the armchairs → into the west verandah → up through the open courtyard to the sky
     this.camPath = new THREE.CatmullRomCurve3(
       [
         new THREE.Vector3(7 * far, 13 * far, 29 * far),
@@ -193,7 +193,7 @@ export class ModelHouse {
         new THREE.Vector3(-0.1, EYE, 7.5),
         new THREE.Vector3(-4.4, EYE, 6.6),
         new THREE.Vector3(-3.9, EYE, 2.6),
-        new THREE.Vector3(-3.72, EYE, -1.2),
+        new THREE.Vector3(-3.45, EYE, -0.4),
       ],
       false,
       "centripetal",
@@ -209,8 +209,8 @@ export class ModelHouse {
         new THREE.Vector3(0, 2.1, 4.4),
         new THREE.Vector3(0.05, 2.2, 4.4),
         new THREE.Vector3(-5.2, 1.4, 1.9),
-        new THREE.Vector3(-1, 2.4, -1.2),
-        new THREE.Vector3(2.6, 2.2, -1.8),
+        new THREE.Vector3(-0.5, 3.2, -0.8),
+        new THREE.Vector3(1.2, 9.5, -0.6),
       ],
       false,
       "centripetal",
