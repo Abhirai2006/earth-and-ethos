@@ -8,7 +8,9 @@ Next.js 16 (App Router), fully static export, deployed on Cloudflare Pages.
 The page is a house you walk into.
 
 1. **Opening.** The logo draws itself as a line drawing.
-2. **Walk-in (hero).** A physically rendered house (three.js, `components/hero/RealHouse.ts`, no model files).
+2. **Walk-in (hero).** The studio's own SketchUp house, rendered live with three.js (`components/hero/ModelHouse.ts`).
+   The model is optimised to `public/models/house-web.glb` (desktop, about 9 MB) and `house-lite.glb` (phones, about 7 MB).
+   To update it: export a new `.glb` from SketchUp and run `scripts/optimize-model.mjs` (see "Updating the 3D house" below).
    It starts as a line drawing, then a construction time-lapse follows real rules:
    - a physical sky, with the sun moving from morning to late afternoon so the shadows sweep across the facade,
    - walls laid in 85 mm brick courses,
@@ -56,6 +58,15 @@ npm run images   # re-process photos: reads ../_raw/<folder>/*  → public/image
 1. Put the originals in `../_raw/<folder>/` (folder names are mapped in `scripts/process-images.mjs`).
 2. `npm run images`. This writes responsive WebP files (640/1280/1920) with blur placeholders.
 3. Reference them in `content/projects.ts` as `"<project>/<file-name-slug>"` with real alt text.
+
+## Updating the 3D house
+The model was exported from SketchUp as glTF Binary (`.glb`) and optimised with gltf-transform: specular/glossiness
+converted to metal/roughness, the converter's IOR 1000 removed (it made every surface a mirror), duplicate materials merged,
+meshes joined by material, the turned pillar mouldings, statue and lamps simplified, textures converted to WebP (1024 px
+desktop, 512 px phones) and geometry meshopt-compressed. The scene measures the house in metres; if the architect moves the
+door, the shrine wall or the courtyard, the camera path in `ModelHouse.ts` needs the new positions.
+
+To optimise a new export: see the usage lines at the top of `scripts/optimize-model.mjs` (two commands, one per size).
 
 ## Deploy: GitHub → Cloudflare Pages → GoDaddy domain
 
