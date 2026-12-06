@@ -38,7 +38,8 @@ export default function Profile() {
   const c = site.contact;
   const cover = completed.find((p) => p.slug === "athreya") ?? completed[0];
   const PAGES = 4;
-  const hall = completed.find((p) => p.slug === "gurukrupa")?.cover;
+  // the hall photo, not the cover (the cover is now the street elevation)
+  const hall = completed.find((p) => p.slug === "gurukrupa")?.gallery.find((g) => g.k.endsWith("20240617-074027"));
   return (
     <div className="pf">
       {/* 1. cover */}
