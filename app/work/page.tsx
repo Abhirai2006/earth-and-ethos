@@ -18,7 +18,7 @@ function Card({ p, i }: { p: Project; i: number }) {
     <li className="wcard">
       <Link href={`/work/${p.slug}/`}>
         <div className="wcard__img">
-          <Picture k={p.cover.k} alt={p.cover.alt} sizes="(min-width: 900px) 45vw, 92vw" priority={i < 2} />
+          <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} sizes="(min-width: 900px) 45vw, 92vw" priority={i < 2} />
           {p.renders && <span className="tag">Visualisation</span>}
         </div>
         <h3>{p.title}</h3>
