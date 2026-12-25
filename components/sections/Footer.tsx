@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Motto from "@/components/ui/Motto";
 import Email from "@/components/ui/Email";
+import BrickWall from "./BrickWall";
 import LogoMark from "@/components/Logo";
 import { site } from "@/lib/site";
 
@@ -8,6 +9,7 @@ export default function Footer() {
   const s = site.social;
   return (
     <footer className="footer" data-tone="dark">
+      <BrickWall />
       <div className="wrap">
         <div className="footer__top">
           <LogoMark className="footer__mark" outline="#1f2526" />
