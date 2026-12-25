@@ -214,6 +214,7 @@ p {
   padding: 0;
   font-weight: 600;
   font-size: var(--fs-small);
+  min-height: 28px;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -234,7 +235,7 @@ p {
   display: grid;
   grid-template-rows: 1fr 1fr;
   place-items: center;
-  font-size: 0.7rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1;
   position: relative;
@@ -267,7 +268,7 @@ p {
 }
 .roomtag__label {
   font-size: var(--fs-small);
-  opacity: 0.75;
+  opacity: 0.92;
 }
 
 /* ── header ──────────────────────────────────────────────────── */
@@ -337,8 +338,8 @@ p {
 }
 .header__where small {
   display: block;
-  font-size: 0.68rem;
-  opacity: 0.7;
+  font-size: var(--fs-micro);
+  opacity: 0.8;
 }
 .header__where > span {
   min-width: 8.5em;
@@ -389,6 +390,28 @@ p {
   }
   .header__name {
     font-size: 1.25rem;
+  }
+}
+/* very narrow phones (small iPhones, a folded Galaxy Fold) */
+@media (max-width: 374px) {
+  .header__brand {
+    gap: 7px;
+  }
+  .header__mark {
+    width: 27px;
+    height: 32px;
+  }
+  .header__name {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .header__right {
+    gap: 7px;
+  }
+  .header__menu {
+    gap: 7px;
+    padding-inline: 0.65em;
+    white-space: nowrap;
   }
 }
 
@@ -527,7 +550,7 @@ p {
   grid-template-columns: 2.6em 1fr auto;
   align-items: baseline;
   gap: 12px;
-  padding: 12px 0;
+  padding: clamp(7px, 1.2vh, 12px) 0;
   border-bottom: 1px solid var(--line-dark);
   text-decoration: none;
 }
@@ -537,7 +560,7 @@ p {
 }
 .menu__room {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  font-size: clamp(1.7rem, min(3.2vw, 4.4vh), 2.6rem);
   line-height: 1.05;
 }
 .menu__label {
@@ -559,16 +582,18 @@ p {
   border: 1px solid currentColor;
   padding: 8px 14px;
 }
-@media (max-width: 820px) {
+@media (max-width: 640px) {
   .menu__inner {
     grid-template-columns: 1fr;
-    align-items: start;
   }
   .menu__plan {
     max-width: 360px;
   }
-  .menu__label {
-    display: none;
+}
+/* short windows and phones on their side: the plan starts at the top, not halfway down */
+@media (max-width: 640px), (max-height: 760px) {
+  .menu__inner {
+    align-items: start;
   }
 }
 
@@ -838,6 +863,7 @@ html.no-intro .intro {
   font-weight: 600;
   color: var(--cream-2);
   text-underline-offset: 3px;
+  padding: 6px 2px;
 }
 .hero__bar {
   width: 110px;
@@ -1075,7 +1101,7 @@ html.no-intro .intro {
   padding: 22px 16px 16px;
   cursor: grab;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y; /* swiping up or down on the card must still scroll the page */
   will-change: transform;
 }
 .pass__card.is-grabbed {
@@ -1181,17 +1207,15 @@ html.no-intro .intro {
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: color-mix(in srgb, var(--paper) 80%, transparent);
+  overflow: hidden;
 }
+/* every cell rules its right and bottom edge; the outermost lines are tucked under the frame,
+   so any number of cells closes cleanly */
 .titleblock > div {
   padding: 12px 14px;
+  margin: 0 -1px -1px 0;
   border-right: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
-}
-.titleblock > div:nth-child(2n) {
-  border-right: 0;
-}
-.titleblock > div:nth-last-child(-n + 2) {
-  border-bottom: 0;
 }
 .titleblock dt {
   font-size: var(--fs-micro);
@@ -1214,13 +1238,6 @@ html.no-intro .intro {
 @media (max-width: 480px) {
   .titleblock {
     grid-template-columns: 1fr;
-  }
-  .titleblock > div {
-    border-right: 0 !important;
-    border-bottom: 1px solid var(--ink) !important;
-  }
-  .titleblock > div:last-child {
-    border-bottom: 0 !important;
   }
 }
 
@@ -1456,25 +1473,20 @@ html.no-intro .intro {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--ink);
+  overflow: hidden;
 }
 .sheet__tb > div {
   padding: 8px 10px;
+  margin: 0 -1px -1px 0; /* as in .titleblock */
   border-right: 1px solid var(--ink);
-  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
   min-width: 0;
-}
-.sheet__tb > div:nth-child(-n + 1) {
-  border-top: 0;
 }
 .sheet__tb-title {
   grid-column: 1 / -1;
-  border-right: 0 !important;
-}
-.sheet__tb > div:nth-child(2) ~ div {
-  border-top: 1px solid var(--ink);
 }
 .sheet__tb dt {
-  font-size: 0.66rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -1874,7 +1886,7 @@ html.no-intro .intro {
 }
 .footer__cols {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   padding: 36px 0;
 }
@@ -1884,6 +1896,7 @@ html.no-intro .intro {
   padding: 0;
   display: grid;
   gap: 8px;
+  align-content: start;
   font-size: var(--fs-small);
 }
 .footer ul a {
@@ -1907,7 +1920,7 @@ html.no-intro .intro {
     text-align: left;
   }
   .footer__cols {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2452,6 +2465,40 @@ html.no-intro .intro {
     width: 100%;
   }
 }
+/* laptops: tighten the pinned sheet so all seven steps fit on screen, clear of the WhatsApp button */
+@media (min-width: 1000px) and (max-height: 860px) and (prefers-reduced-motion: no-preference) {
+  .process__stage {
+    padding: calc(var(--header-h) + 14px) 0 84px;
+  }
+  .process .roomtag {
+    margin-bottom: 14px;
+  }
+  .process .display {
+    font-size: clamp(2.35rem, min(4.4vw, 7.4vh), 5.4rem);
+    margin-bottom: 24px;
+  }
+  .process__step p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) and (max-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .process__stage {
+    padding-top: calc(var(--header-h) + 6px);
+  }
+  .process .roomtag {
+    margin-bottom: 6px;
+  }
+  .process .display {
+    font-size: 2.35rem;
+    margin-bottom: 8px;
+  }
+  .process__step p {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+}
 @media (max-width: 999px) {
   .process__ghost {
     display: none;
@@ -2786,8 +2833,20 @@ h2[id] {
 }
 
 /* long addresses and the email may break anywhere on narrow screens */
-.desk__list a {
+.desk__list a,
+.footer__cols a {
   overflow-wrap: anywhere;
+}
+@media (max-width: 374px) {
+  .footer .footer__cols {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .desk__list li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
 /* in the footer the studio line stands as three short lines */
 .footer__motto .motto__part {
