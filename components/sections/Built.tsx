@@ -35,7 +35,7 @@ export default function Built() {
             </>
           }
         >
-          <Picture k={p.cover.k} alt={p.cover.alt} sizes="100vw" />
+          <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} sizes="100vw" />
         </Doorway>
       ))}
     </section>
