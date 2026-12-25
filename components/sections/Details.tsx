@@ -32,10 +32,10 @@ export default function Details() {
         </div>
         <LightboxGroup items={items} className="details__grid">
           {details.map((d, i) => (
-            <button key={d.k} type="button" className={`swatch swatch--${i}`} data-lb={i} aria-label={`Enlarge: ${d.material}, ${d.project}`}>
+            <button key={d.k} type="button" className={`swatch swatch--${i}`} data-lb={i} aria-label={`${d.material} ${d.project}: enlarge photo`}>
               <Picture k={d.k} alt={d.alt} sizes="(min-width: 900px) 30vw, 90vw" />
               <span className="swatch__cap">
-                <b>{d.material}</b>
+                <b>{d.material}</b>{" "}
                 <span>{d.project}</span>
               </span>
             </button>
