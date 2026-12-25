@@ -3,6 +3,7 @@ import { Instrument_Serif, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/nav/SiteHeader";
 import SmoothScroll from "@/components/providers/SmoothScroll";
+import Dimensions from "@/components/providers/Dimensions";
 import JsonLd from "@/components/JsonLd";
 import { organizationLd, pageMeta, websiteLd } from "@/lib/seo";
 import { site, cfBeaconToken, googleVerification } from "@/lib/site";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip">Skip to content</a>
         <SiteHeader />
         <SmoothScroll />
+        <Dimensions />
         <main id="main">{children}</main>
         <WhatsAppFab />
         <JsonLd data={[organizationLd(), websiteLd()]} />
