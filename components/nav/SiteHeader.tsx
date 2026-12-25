@@ -17,11 +17,15 @@ export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
 
   // which room is under the middle of the screen, and what tone is under the header
   useEffect(() => {
     const update = () => {
       setScrolled(window.scrollY > 24);
+      // the sun crosses the glass once over the length of the page
+      const span = document.documentElement.scrollHeight - window.innerHeight;
+      bar.current?.style.setProperty("--sun", (span > 0 ? Math.min(1, window.scrollY / span) : 0).toFixed(4));
       const probe = document.elementFromPoint(window.innerWidth / 2, 80); // just below the header
       const toneEl = probe?.closest("[data-tone]") as HTMLElement | null;
       setTone((toneEl?.dataset.tone as "dark" | "light") ?? "light");
@@ -80,7 +84,7 @@ export default function SiteHeader() {
 
   return (
     <>
-      <header className={`header header--${tone}${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
+      <header ref={bar} className={`header header--${tone}${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
         <Link href="/" className="header__brand" aria-label="Earth & Ethos home page">
           <LogoMark className="header__mark" title={null} />
           <span className="header__name">Earth &amp; Ethos</span>
