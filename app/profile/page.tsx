@@ -139,7 +139,7 @@ export default function Profile() {
         <div className="pf__work">
           {completed.map((p) => (
             <figure key={p.slug} className="pf__card">
-              <Picture k={p.cover.k} alt={p.cover.alt} sizes="60mm" priority />
+              <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} sizes="60mm" priority />
               <dl>
                 <div className="pf__card-t"><dt>Project</dt><dd>{p.title}</dd></div>
                 <div><dt>Type</dt><dd>{p.typology}</dd></div>
@@ -152,7 +152,7 @@ export default function Profile() {
         <div className="pf__work pf__work--small">
           {ongoing.map((p) => (
             <figure key={p.slug} className="pf__card">
-              <Picture k={p.cover.k} alt={p.cover.alt} sizes="42mm" priority />
+              <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} sizes="42mm" priority />
               <dl>
                 <div className="pf__card-t"><dt>Project</dt><dd>{p.title}</dd></div>
                 <div><dt>Type</dt><dd>{p.typology}</dd></div>
