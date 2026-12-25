@@ -1,5 +1,6 @@
 import { site, web3formsKey } from "@/lib/site";
 import RoomTag from "@/components/ui/RoomTag";
+import Email from "@/components/ui/Email";
 import EnquiryForm from "./EnquiryForm";
 
 export default function Contact() {
@@ -19,7 +20,7 @@ export default function Contact() {
             {c.email && (
               <li>
                 <span>Email</span>
-                <a href={`mailto:${c.email}`}>{c.email}</a>
+                <a href={`mailto:${c.email}`}><Email address={c.email} /></a>
               </li>
             )}
             {c.phone && (
