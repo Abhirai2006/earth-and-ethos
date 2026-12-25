@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import LogoMark from "@/components/Logo";
 import FloorPlan from "./FloorPlan";
-import { rooms } from "@/lib/rooms";
+import { stops } from "@/lib/rooms";
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -28,7 +28,7 @@ export default function SiteHeader() {
       if (!onHome) return;
       const mid = window.innerHeight * 0.45;
       let current = "top";
-      for (const r of rooms) {
+      for (const r of stops) {
         const el = document.getElementById(r.id);
         if (el && el.getBoundingClientRect().top <= mid) current = r.id;
       }
@@ -76,7 +76,7 @@ export default function SiteHeader() {
     if (onHome) document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     else router.push(`/#${id}`);
   };
-  const activeRoom = rooms.find((r) => r.id === active);
+  const activeRoom = stops.find((r) => r.id === active);
 
   return (
     <>
@@ -130,7 +130,7 @@ export default function SiteHeader() {
           </div>
           <nav aria-label="Rooms">
             <ol className="menu__list">
-              {rooms.map((r, i) => (
+              {stops.map((r, i) => (
                 <li key={r.id}>
                   <a href={href(r.id)} onClick={(e) => { e.preventDefault(); go(r.id); }} aria-current={active === r.id ? "true" : undefined}>
                     <span className="menu__no">{String(i).padStart(2, "0")}</span>
@@ -142,7 +142,7 @@ export default function SiteHeader() {
               <li>
                 <Link href="/work/" onClick={() => setOpen(false)}>
                   <span className="menu__no" aria-hidden="true">+</span>
-                  <span className="menu__room">Archive</span>
+                  <span className="menu__room">Archives</span>
                   <span className="menu__label">All projects</span>
                 </Link>
               </li>
