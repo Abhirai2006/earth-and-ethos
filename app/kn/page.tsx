@@ -91,7 +91,7 @@ export default function Kannada() {
                   <li key={p.slug} className="wcard">
                     <Link href={`/work/${p.slug}/`}>
                       <div className="wcard__img">
-                        <Picture k={p.cover.k} alt={p.cover.alt} sizes="(min-width: 900px) 45vw, 92vw" />
+                        <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} sizes="(min-width: 900px) 45vw, 92vw" />
                       </div>
                       <h3 lang="en">{p.title}</h3>
                       <p>{kn.typology[p.typology] ?? p.typology}</p>
