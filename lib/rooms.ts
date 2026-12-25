@@ -13,3 +13,13 @@ export const rooms: Room[] = [
   { id: "guestbook", room: "Guest lounge", label: "Kind words", x: 286, y: 139.6, w: 94, h: 120.3 },
   { id: "desk", room: "Front desk", label: "Contact", x: 259.7, y: 259.9, w: 120.3, h: 119.6 },
 ];
+
+// Everything the menu lists, in page order. The process is a stop on the walk but not a room of
+// the house, so it has no place on the plan. Position here = the number shown on the section's tag.
+export type Stop = Pick<Room, "id" | "room" | "label">;
+const afterStudy = rooms.findIndex((r) => r.id === "founder") + 1;
+export const stops: Stop[] = [
+  ...rooms.slice(0, afterStudy),
+  { id: "process", room: "Our process", label: "How we work" },
+  ...rooms.slice(afterStudy),
+];
