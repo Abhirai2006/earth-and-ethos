@@ -3,7 +3,7 @@
 // Banavara drawing sheet) and what is visible in the images. Where something
 // is unknown (year, area, full scope) it is simply left out — never guessed.
 
-export type Img = { k: string; alt: string; render?: boolean };
+export type Img = { k: string; alt: string; render?: boolean; /** CSS object-position, when the default centre crop cuts something important */ pos?: string };
 
 export type Project = {
   slug: string;
@@ -142,7 +142,7 @@ export const projects: Project[] = [
     ],
     features: ["Auditorium with timber-ribbed ceiling", "Day-lit rehearsal halls", "Folk-art façade motifs", "Planted circulation aisles"],
     renders: true,
-    cover: { k: D + "facade", alt: "Visualisation of the D.A.S.A Rangamandira entrance: terracotta brick façade with white folk-art motifs", render: true },
+    cover: { k: D + "facade", alt: "Visualisation of the D.A.S.A Rangamandira entrance: terracotta brick façade with white folk-art motifs", render: true, pos: "100% 50%" },
     gallery: [
       { k: D + "road-side-elevation", alt: "Visualisation of the road-side elevation with a sage-green patterned wall and landscaped approach", render: true },
       { k: D + "2", alt: "Visualisation of the auditorium: curved timber ceiling ribs above a stage and audience", render: true },
