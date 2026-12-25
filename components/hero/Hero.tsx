@@ -154,7 +154,7 @@ export default function Hero() {
 
         <div className="hero__title">
           <h1>
-            <span className="hero__brand">Earth &amp; Ethos</span>
+            <span className="hero__brand">Earth &amp; Ethos</span>{" "}
             <span className="hero__services">Architecture, Planning &amp; Interiors</span>
           </h1>
           <p className="hero__intro">
@@ -175,7 +175,7 @@ export default function Hero() {
         <div className="hero__hud">
           {mode === "3d" && (
             <>
-              <button className="hero__tog" onClick={toggleNight} aria-pressed={night} aria-label={night ? "Switch the house to evening" : "Switch the house to night"}>
+              <button className="hero__tog" onClick={toggleNight} aria-pressed={night} aria-label={night ? "Night: switch the house to evening" : "Evening: switch the house to night"}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   {night ? (
                     <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor" />
@@ -188,7 +188,7 @@ export default function Hero() {
                 </svg>
                 <span>{night ? "Night" : "Evening"}</span>
               </button>
-              <button className="hero__tog" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Turn sound off" : "Turn sound on"}>
+              <button className="hero__tog" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Sound on: turn it off" : "Sound off: turn it on"}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none" />
                   {sound ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
