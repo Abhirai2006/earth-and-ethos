@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Motto from "@/components/ui/Motto";
+import Email from "@/components/ui/Email";
 import LogoMark from "@/components/Logo";
 import { site } from "@/lib/site";
 
@@ -29,7 +30,7 @@ export default function Footer() {
           <ul>
             {s.instagram && <li><a href={s.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
             {s.linkedin && <li><a href={s.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>}
-            {site.contact.email && <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
+            {site.contact.email && <li><a href={`mailto:${site.contact.email}`}><Email address={site.contact.email} /></a></li>}
             <li>{site.city}, {site.region}</li>
           </ul>
           <ul>
