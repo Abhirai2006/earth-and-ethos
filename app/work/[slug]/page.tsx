@@ -40,7 +40,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <>
       <article className="proj">
         <header className="proj__hero" data-tone="dark">
-          <Picture k={p.cover.k} alt={p.cover.alt} priority sizes="100vw" />
+          <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} priority sizes="100vw" />
           <div className="proj__heroText wrap">
             <p className="crumbs">
               <Link href="/">Home</Link> / <Link href="/work/">Projects</Link> / {p.title}
