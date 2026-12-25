@@ -3007,6 +3007,7 @@ h2[id] {
 }
 .header__brand,
 .header__right {
+  white-space: nowrap;
   position: relative; /* above the sun strip */
 }
 .header__brand {
@@ -3018,6 +3019,7 @@ h2[id] {
 }
 .header__right > * {
   position: relative;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   margin: 0;
@@ -3046,18 +3048,26 @@ h2[id] {
     display: none;
   }
   .header__brand {
-    padding: 0 12px;
+    gap: 8px;
+    padding: 0 10px;
   }
   .header__right > * {
-    padding: 0 13px;
+    padding: 0 11px;
+  }
+  .header__menu {
+    gap: 8px;
   }
 }
 @media (max-width: 374px) {
   .header__brand {
-    padding: 0 8px;
+    gap: 6px;
+    padding: 0 7px;
   }
   .header__right > * {
-    padding: 0 9px;
+    padding: 0 8px;
+  }
+  .header__burger {
+    display: none;
   }
 }
 
