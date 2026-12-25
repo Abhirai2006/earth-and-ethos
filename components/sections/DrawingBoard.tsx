@@ -23,8 +23,8 @@ export default function DrawingBoard() {
         </div>
         {ongoing.map((p, i) => (
           <article key={p.slug} className="sheet">
-            <Link href={`/work/${p.slug}/`} className="sheet__img" aria-label={`${p.title}: view project`}>
-              <Picture k={p.cover.k} alt={p.cover.alt} sizes="(min-width: 900px) 46vw, 88vw" />
+            <Link href={`/work/${p.slug}/`} className="sheet__img" aria-label={`Visualisation of ${p.title}: view project`}>
+              <Picture k={p.cover.k} alt={p.cover.alt} pos={p.cover.pos} sizes="(min-width: 900px) 46vw, 88vw" />
               <span className="tag">Visualisation</span>
             </Link>
             <dl className="sheet__tb">
