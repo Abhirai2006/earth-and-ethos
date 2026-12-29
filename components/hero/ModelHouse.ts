@@ -159,7 +159,11 @@ export class ModelHouse {
   private moonDir = new THREE.Vector3(-0.35, 0.62, 0.7).normalize();
   private frameMs = 16;
   private slowMs = 0;
-  private degraded = false;
+  private level = 0; // 0 = full quality … 3 = lightest
+  private crawlMs = 0;
+  private lastEnvAt = 0;
+  private shadowKey = "";
+  private shadowTick = 0;
 
   private texTargets: { mat: THREE.MeshStandardMaterial; key: "ground" | "paver" }[] = [];
   private texReady = false;
@@ -181,6 +185,7 @@ export class ModelHouse {
     r.toneMappingExposure = this.exposure;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.autoUpdate = false; // redrawn when something that casts one has moved: see apply()
     r.localClippingEnabled = true;
     this.renderer = r;
     canvas.addEventListener("webglcontextlost", (e) => {
@@ -865,6 +870,7 @@ export class ModelHouse {
 
   private maybeReady() {
     if (!this.texReady || !this.houseReady || this.disposed) return;
+    this.p = this.target; // the page may have loaded part of the way down
     this.renderOnce();
     this.onReady?.();
     // compile every material now, while the drawing is on screen, so the first
@@ -888,8 +894,11 @@ export class ModelHouse {
     this.sun.color.setRGB(lerp(1, 0.62, this.nightK), lerp(lerp(0.95, 0.7, warm), 0.72, this.nightK), lerp(lerp(0.88, 0.46, warm), 1.0, this.nightK));
     for (const s of [this.sky, this.envSky]) s.material.uniforms.turbidity.value = lerp(3.4, 5.6, warm); // clear air, not milky haze
     const key = `${Math.round(elev / D2R / (this.hq ? 1.5 : 4))}:${Math.round(az / D2R / (this.hq ? 3 : 8))}`;
-    if (force || key !== this.lastEnvKey) {
+    // relighting the reflections is the costliest step: at most a few times a second, however fast the scroll
+    const wait = [160, 350, 600, 900][this.level];
+    if (force || (key !== this.lastEnvKey && performance.now() - this.lastEnvAt > wait)) {
       this.lastEnvKey = key;
+      this.lastEnvAt = performance.now();
       const old = this.envRT;
       this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 3000);
       this.scene.environment = this.envRT.texture;
@@ -937,6 +946,14 @@ export class ModelHouse {
     this.hemi.intensity = lerp(lerp(0.22, 0.16, k), 0.06, this.nightK);
     const fog = this.scene.fog as THREE.Fog;
     fog.color.setRGB(lerp(lerp(0.78, 0.86, k), 0.06, this.nightK), lerp(lerp(0.8, 0.72, k), 0.08, this.nightK), lerp(lerp(0.82, 0.6, k), 0.13, this.nightK));
+
+    // shadows: again when the walls or the sun have moved, otherwise a few times a second for the leaves
+    const sk = `${this.rise.constant.toFixed(2)}:${this.sun.position.x.toFixed(1)}:${this.sun.position.y.toFixed(1)}:${this.sun.position.z.toFixed(1)}`;
+    if (sk !== this.shadowKey || ++this.shadowTick >= [3, 6, 12, 30][this.level]) {
+      this.shadowKey = sk;
+      this.shadowTick = 0;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
 
     // 4. evening lamps inside, outdoor lights only at night
     const lamps = Math.max(smooth(range(t, 0.44, 0.6)), this.nightK);
@@ -1017,9 +1034,12 @@ export class ModelHouse {
     // one hidden, tiny render of the whole house: compiles the shaders (shadow ones
     // too) and uploads every texture, off screen, while nobody is scrolling yet
     const rt = new THREE.WebGLRenderTarget(32, 32);
+    let ms = 0;
     try {
+      this.renderer.shadowMap.needsUpdate = true;
       this.renderer.setRenderTarget(rt);
       this.renderer.render(this.scene, this.camera);
+      ms = this.measure();
     } catch {
       /* best effort */
     } finally {
@@ -1027,7 +1047,9 @@ export class ModelHouse {
       rt.dispose();
       [this.world.visible, this.sky.visible, this.overlay.visible] = vis;
       this.rise.constant = c;
+      this.shadowKey = "";
     }
+    this.setLevel(ms > 60 ? 3 : ms > 32 ? 2 : ms > 13 ? 1 : 0);
   }
 
   /** evening or night: the time-lapse ends at golden hour, or carries on into the night */
@@ -1066,43 +1088,72 @@ export class ModelHouse {
     this.last = now;
     this.clock += dt / 1000;
     this.frameMs += (dt - this.frameMs) * 0.05;
-    // slow for 3 s: lighter settings. Still under 24 frames a second 5 s later: show the still picture.
-    // Measured in time, not frames, so the slowest devices do not wait the longest.
-    if (!this.degraded && this.frameMs > 30) {
+    // Too slow for 2 s: one step lighter, and carry on. The house is never taken away in the middle of
+    // the walk. (38 ms, not 33: a phone in battery saver runs at exactly 30 frames a second.)
+    if (this.level < 3 && this.frameMs > (this.level ? 38 : 30)) {
       this.slowMs += real;
-      if (this.slowMs > 3000) {
-        this.slowMs = 0;
-        this.degrade();
-      }
-    } else if (this.degraded && this.frameMs > 1000 / 24) {
-      this.slowMs += real;
-      if (this.slowMs > 5000) {
-        this.stop();
-        this.onFail?.();
-        return;
-      }
+      if (this.slowMs > 2000) this.setLevel(this.level + 1);
     } else this.slowMs = 0;
+    // a device that only manages a few frames a second at the lightest setting gets the still picture,
+    // but only while it is still at the very start, where nothing moves
+    this.crawlMs = this.level === 3 && real > 180 ? this.crawlMs + real : 0;
+    if (this.crawlMs > 4000 && this.p < 0.01 && this.target < 0.01) {
+      this.stop();
+      this.onFail?.();
+      return;
+    }
     this.uTime.value = this.clock;
     this.nightBlend += (this.nightTarget - this.nightBlend) * (1 - Math.exp(-dt / 1400));
     if (Math.abs(this.nightTarget - this.nightBlend) < 0.001) this.nightBlend = this.nightTarget;
     const k = 1 - Math.exp(-dt / 150);
-    this.p += (this.target - this.p) * k;
+    // follow the scroll smoothly, but never leap: at most half the walk per second
+    const most = (dt / 1000) * 0.5;
+    this.p += clamp((this.target - this.p) * k, -most, most);
     if (Math.abs(this.target - this.p) < 0.00003) this.p = this.target;
     this.apply(this.p, now, dt);
     this.composer.render();
     this.raf = requestAnimationFrame(this.loop);
   };
 
-  private degrade() {
-    this.degraded = true;
+  /** 0 = everything; 1 = no ambient occlusion, plain resolution; 2 and 3 = softer picture, smaller shadows */
+  private setLevel(level: number) {
+    if (level <= this.level) return;
+    this.level = level;
+    this.slowMs = 0;
+    this.frameMs = 16; // judge the new setting afresh
     if (this.gtao) this.gtao.enabled = false;
-    this.renderer.setPixelRatio(1);
+    if (level > 1 && this.bloom) this.bloom.enabled = false;
+    const ratio = Math.min(this.renderer.getPixelRatio(), [1.5, 1, 0.8, 0.62][level]);
     const c = this.renderer.domElement;
-    this.composer.setPixelRatio(1);
+    this.renderer.setPixelRatio(ratio);
+    this.composer.setPixelRatio(ratio);
     this.composer.setSize(c.clientWidth, c.clientHeight);
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.map?.dispose();
-    this.sun.shadow.map = null;
+    const shadow = level === 1 ? 2048 : 1024;
+    if (this.sun.shadow.mapSize.x > shadow) {
+      this.sun.shadow.mapSize.set(shadow, shadow);
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+    }
+    this.shadowKey = "";
+  }
+
+  /** Times one real frame of the finished house, unseen, and picks the setting before the walk begins. */
+  private measure() {
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: this.hq ? 4 : 0 });
+    const px = new Uint16Array(4);
+    let ms = 0;
+    for (let i = 0; i < 2; i++) {
+      const t0 = performance.now();
+      this.renderer.shadowMap.needsUpdate = true;
+      this.renderer.setRenderTarget(rt);
+      this.renderer.render(this.scene, this.camera);
+      this.renderer.readRenderTargetPixels(rt, 0, 0, 1, 1, px); // waits until the frame is really drawn
+      ms = performance.now() - t0; // the second one counts: the first still warms up
+    }
+    this.renderer.setRenderTarget(null);
+    rt.dispose();
+    return ms;
   }
 
   get ready() {
@@ -1113,6 +1164,7 @@ export class ModelHouse {
     if (this.running) return;
     this.running = true;
     this.last = 0;
+    this.p = this.target; // it was off screen: pick up where the page is now
     this.raf = requestAnimationFrame(this.loop);
   }
 
