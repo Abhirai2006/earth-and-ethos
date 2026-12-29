@@ -151,6 +151,9 @@ export default function SiteHeader() {
                 </Link>
               </li>
             </ol>
+            <Link href={href("desk")} className="btn btn--solid menu__cta" onClick={(e) => { e.preventDefault(); go("desk"); }}>
+              Start a project
+            </Link>
           </nav>
           <button className="menu__close" onClick={close}>Close</button>
         </div>
