@@ -55,10 +55,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
       <head>
-        {/* skip the opening sequence on repeat visits within a session */}
+        {/* the opening sequence plays on the first visit only */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem('ee-intro'))document.documentElement.classList.add('no-intro');sessionStorage.setItem('ee-intro','1')}catch(e){}`,
+            __html: `try{if(localStorage.getItem('ee-intro'))document.documentElement.classList.add('no-intro');localStorage.setItem('ee-intro','1')}catch(e){}`,
           }}
         />
       </head>
