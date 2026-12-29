@@ -175,6 +175,7 @@ p {
 
 /* buttons & links */
 .btn {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
@@ -728,8 +729,8 @@ html.no-intro .intro {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(14, 18, 19, 0.7), rgba(14, 18, 19, 0.15) 42%, transparent 60%),
-    linear-gradient(to bottom, rgba(14, 18, 19, 0.45), transparent 20%);
+  background: linear-gradient(to top, rgba(14, 18, 19, 0.720) 0%, rgba(14, 18, 19, 0.667) 11%, rgba(14, 18, 19, 0.533) 21%, rgba(14, 18, 19, 0.360) 32%, rgba(14, 18, 19, 0.187) 43%, rgba(14, 18, 19, 0.053) 53%, rgba(14, 18, 19, 0) 64%),
+    linear-gradient(to bottom, rgba(14, 18, 19, 0.450) 0%, rgba(14, 18, 19, 0.417) 4%, rgba(14, 18, 19, 0.333) 8%, rgba(14, 18, 19, 0.225) 12%, rgba(14, 18, 19, 0.117) 16%, rgba(14, 18, 19, 0.033) 20%, rgba(14, 18, 19, 0) 24%);
 }
 .hero__title {
   position: absolute;
@@ -751,7 +752,7 @@ html.no-intro .intro {
   font-size: var(--fs-hero);
   line-height: 0.9;
   letter-spacing: -0.02em;
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 2px 40px rgba(14, 18, 19, 0.35);
 }
 .hero__services {
   font-size: clamp(1rem, 1.6vw, 1.35rem);
@@ -1319,11 +1320,11 @@ html.no-intro .intro {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(14, 18, 19, 0.82), rgba(14, 18, 19, 0.35) 45%, transparent 70%);
+  background: linear-gradient(90deg, rgba(14, 18, 19, 0.840) 0%, rgba(14, 18, 19, 0.778) 13%, rgba(14, 18, 19, 0.622) 25%, rgba(14, 18, 19, 0.420) 38%, rgba(14, 18, 19, 0.218) 51%, rgba(14, 18, 19, 0.062) 63%, rgba(14, 18, 19, 0) 76%);
   opacity: var(--k);
 }
 .door--alt .door__stage::after {
-  background: linear-gradient(270deg, rgba(14, 18, 19, 0.82), rgba(14, 18, 19, 0.35) 45%, transparent 70%);
+  background: linear-gradient(270deg, rgba(14, 18, 19, 0.840) 0%, rgba(14, 18, 19, 0.778) 13%, rgba(14, 18, 19, 0.622) 25%, rgba(14, 18, 19, 0.420) 38%, rgba(14, 18, 19, 0.218) 51%, rgba(14, 18, 19, 0.062) 63%, rgba(14, 18, 19, 0) 76%);
 }
 .door__info {
   position: absolute;
@@ -1380,7 +1381,7 @@ html.no-intro .intro {
   }
   .door__stage::after,
   .door--alt .door__stage::after {
-    background: linear-gradient(0deg, rgba(14, 18, 19, 0.9), rgba(14, 18, 19, 0.4) 50%, transparent 75%);
+    background: linear-gradient(0deg, rgba(14, 18, 19, 0.920) 0%, rgba(14, 18, 19, 0.852) 14%, rgba(14, 18, 19, 0.681) 27%, rgba(14, 18, 19, 0.460) 41%, rgba(14, 18, 19, 0.239) 55%, rgba(14, 18, 19, 0.068) 68%, rgba(14, 18, 19, 0) 82%);
   }
   .door__sum {
     font-size: 0.95rem;
@@ -1449,7 +1450,7 @@ html.no-intro .intro {
   background: var(--sheet);
   color: var(--ink);
   padding: 12px;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 30px 60px -30px rgba(10, 14, 16, 0.7);
 }
 .sheet__img {
   position: relative;
@@ -1586,7 +1587,7 @@ html.no-intro .intro {
   bottom: 0;
   padding: 28px 14px 12px;
   color: var(--cream);
-  background: linear-gradient(transparent, rgba(14, 18, 19, 0.82));
+  background: linear-gradient(to top, rgba(14, 18, 19, 0.840) 0%, rgba(14, 18, 19, 0.778) 17%, rgba(14, 18, 19, 0.622) 33%, rgba(14, 18, 19, 0.420) 50%, rgba(14, 18, 19, 0.218) 67%, rgba(14, 18, 19, 0.062) 83%, rgba(14, 18, 19, 0) 100%);
   display: flex;
   flex-direction: column;
   font-size: var(--fs-small);
@@ -1802,7 +1803,8 @@ html.no-intro .intro {
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  outline: none;
+  outline: 2px solid var(--tan);
+  outline-offset: 4px;
   border-bottom-color: var(--tan);
   box-shadow: 0 1px 0 var(--tan);
 }
@@ -2035,7 +2037,7 @@ html.no-intro .intro {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(14, 18, 19, 0.85), rgba(14, 18, 19, 0.15) 55%, rgba(14, 18, 19, 0.35));
+  background: linear-gradient(to top, rgba(14, 18, 19, 0.870) 0%, rgba(14, 18, 19, 0.806) 11%, rgba(14, 18, 19, 0.644) 23%, rgba(14, 18, 19, 0.435) 34%, rgba(14, 18, 19, 0.226) 45%, rgba(14, 18, 19, 0.064) 57%, rgba(14, 18, 19, 0) 68%), linear-gradient(to bottom, rgba(14, 18, 19, 0.360) 0%, rgba(14, 18, 19, 0.333) 5%, rgba(14, 18, 19, 0.267) 10%, rgba(14, 18, 19, 0.180) 15%, rgba(14, 18, 19, 0.093) 20%, rgba(14, 18, 19, 0.027) 25%, rgba(14, 18, 19, 0) 30%);
 }
 .proj__heroText {
   position: relative;
@@ -2199,7 +2201,7 @@ html.no-intro .intro {
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 40px 80px -30px rgba(6, 9, 10, 0.85);
 }
 .lb__fig figcaption {
   display: flex;
@@ -2342,9 +2344,9 @@ html.no-intro .intro {
   --fill: 0;
   position: relative;
   background-color: var(--paper);
-  background-image: linear-gradient(var(--line-light) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-light) 1px, transparent 1px);
-  background-size: 48px 48px;
+  --rule: rgba(31, 37, 38, 0.07);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 144px 144px;
   background-position: -1px -1px;
 }
 .process::before {
@@ -2637,7 +2639,7 @@ html.no-intro .intro {
   margin: -21px 0 0 -21px;
   border-radius: 50%;
   background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l-5 6 5 6M15 6l5 6-5 6' fill='none' stroke='%231f2526' stroke-width='1.8'/%3E%3C/svg%3E") center / 22px no-repeat;
-  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px -6px rgba(31, 37, 38, 0.5);
 }
 .ba__range {
   position: absolute;
@@ -2685,7 +2687,7 @@ html.no-intro .intro {
   font-size: var(--fs-small);
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 14px 30px -12px rgba(18, 46, 34, 0.6);
   opacity: 0;
   transform: translateY(16px);
   pointer-events: none;
@@ -3180,6 +3182,205 @@ h2[id] {
 @media (prefers-reduced-motion: reduce) {
   .btn::before,
   .btn::after {
+    transition: none;
+  }
+}
+
+/* text for screen readers only */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── touch targets: footer links and the small controls on the opening scene ─────────── */
+@media (pointer: coarse) {
+  .footer ul {
+    gap: 0;
+  }
+  .footer ul a,
+  .footer ul li:not(:has(a)) {
+    display: inline-block;
+    padding: 9px 0;
+  }
+}
+.hero__tog {
+  min-height: 40px;
+  min-width: 40px;
+  justify-content: center;
+}
+.hero__skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: var(--fs-small);
+}
+
+@media (max-width: 760px) {
+  /* the caption takes its own line above the controls */
+  .hero[data-mode="3d"] .hero__credit {
+    bottom: 84px;
+    right: var(--gutter);
+  }
+}
+
+/* ── toggles: the two icons sit on top of each other and trade places through a blur ──── */
+.swapicon {
+  display: grid;
+}
+.swapicon > svg {
+  grid-area: 1 / 1;
+  opacity: 0;
+  filter: blur(5px);
+  transform: scale(0.6);
+  transition: opacity 0.28s var(--ease), filter 0.28s var(--ease), transform 0.28s var(--ease);
+}
+.swapicon > svg[data-on="true"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ── phones: the list comes first in the menu, then the plan ─────────────────────────── */
+.menu__cta {
+  display: none;
+}
+@media (max-width: 640px) {
+  .menu__inner {
+    padding-top: calc(var(--header-h) + 20px);
+  }
+  .menu__plan {
+    order: 2;
+  }
+  .menu__plan .plan__sub {
+    display: none;
+  }
+  .menu__plan .plan__name {
+    font-size: 17px;
+  }
+  .menu__cta {
+    display: flex;
+    justify-content: center;
+    margin: 28px 7px 8px;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+}
+
+/* ── project lists: the one you point at stays lit, the others step back ─────────────── */
+@media (hover: hover) {
+  .wcard {
+    transition: opacity 0.35s var(--ease);
+  }
+  .wgrid:has(.wcard:hover) .wcard:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+/* ── enquiry form: consent, errors, and a send button that opens into the thank-you ──── */
+.form__consent {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--cream-2);
+  cursor: pointer;
+}
+.form__consent input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--tan);
+}
+.form__error {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid currentColor;
+}
+.sent {
+  --from: inset(100% 0 0 0);
+  align-self: start;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(28px, 5vw, 56px);
+  background: var(--cream);
+  color: var(--ink);
+  animation: sentOpen 0.6s var(--ease) both;
+}
+.sent > * {
+  margin: 0;
+}
+.sent .display {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+}
+.sent :focus {
+  outline: none; /* the heading takes focus only so it is read out; it is not a control */
+}
+.sent .link {
+  min-height: 40px;
+}
+.sent__tick {
+  width: 64px;
+  height: 64px;
+  color: #4f6349;
+  animation: sentPulse 0.6s var(--ease) 0.75s;
+}
+.sent__tick * {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: sentDraw 0.5s var(--ease) 0.3s both;
+}
+.sent__tick path {
+  animation-delay: 0.55s;
+  animation-duration: 0.3s;
+}
+@keyframes sentOpen {
+  from {
+    clip-path: var(--from);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes sentDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sentPulse {
+  40% {
+    transform: scale(1.14);
+  }
+}
+
+/* ── lightbox: one picture grows out of its thumbnail ─────────────────────────────────── */
+.lb__fig img {
+  background-size: cover;
+  touch-action: pan-y pinch-zoom;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sent,
+  .sent__tick,
+  .sent__tick * {
+    animation: none;
+  }
+  .swapicon > svg,
+  .wcard {
     transition: none;
   }
 }
