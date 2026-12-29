@@ -1,5 +1,6 @@
 "use client";
 
+import Crosshair from "./Crosshair";
 import { ReactNode, useEffect, useRef } from "react";
 
 /** Pins the section and slides the drawing sheets sideways as you scroll (desktop). */
@@ -51,6 +52,7 @@ export default function DrawingBoardTrack({ children }: { children: ReactNode })
   return (
     <div ref={outer} className="board__outer">
       <div className="board__sticky">
+        <Crosshair />
         <div ref={track} className="board__track">
           {children}
         </div>
