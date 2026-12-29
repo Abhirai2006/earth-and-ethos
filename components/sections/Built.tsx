@@ -11,7 +11,7 @@ export default function Built() {
         <div className="wrap">
           <RoomTag no="04" room="Gallery" label="Completed works" />
           <h2 id="built-h" className="display">
-            Finished projects, with families living in them.
+            Homes we have finished.
           </h2>
           <p className="built__sub">Scroll to step through each doorway. These are photographs of finished work, not renders.</p>
         </div>
@@ -30,7 +30,7 @@ export default function Built() {
               </p>
               <p className="door__sum">{p.summary}</p>
               <Link href={`/work/${p.slug}/`} className="btn btn--ghost-light">
-                Walk through {p.title}
+                Walk through<span className="sr"> {p.title}</span>
               </Link>
             </>
           }
