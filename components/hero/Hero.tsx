@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { site } from "@/lib/site";
 import { CHAPTERS } from "./chapters";
 import type { Ambience } from "@/lib/ambience";
@@ -97,7 +98,12 @@ export default function Hero() {
         house?.dispose();
         house = null;
         houseRef.current = null;
-        setMode("static");
+        // the still picture is far shorter than the walk: keep the visitor where they were
+        const before = el.offsetHeight, y = window.scrollY;
+        flushSync(() => setMode("static"));
+        const lost = before - el.offsetHeight;
+        const past = y > before - window.innerHeight;
+        window.scrollTo({ top: past ? Math.max(0, y - lost) : 0, behavior: "instant" });
       };
       house.onChapter = (i) => setChapter(i);
       house.resize(cv.clientWidth, cv.clientHeight);
@@ -176,23 +182,28 @@ export default function Hero() {
           {mode === "3d" && (
             <>
               <button className="hero__tog" onClick={toggleNight} aria-pressed={night} aria-label={night ? "Night: switch the house to evening" : "Evening: switch the house to night"}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {night ? (
+                <i className="swapicon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" data-on={night}>
                     <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor" />
-                  ) : (
-                    <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                      <circle cx="12" cy="12" r="4.2" />
-                      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
-                    </g>
-                  )}
-                </svg>
+                  </svg>
+                  <svg viewBox="0 0 24 24" data-on={!night} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="4.2" />
+                    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+                  </svg>
+                </i>
                 <span>{night ? "Night" : "Evening"}</span>
               </button>
               <button className="hero__tog" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Sound on: turn it off" : "Sound off: turn it on"}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none" />
-                  {sound ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
-                </svg>
+                <i className="swapicon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" data-on={sound} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none" />
+                    <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" data-on={!sound} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none" />
+                    <path d="M16 9.5l5 5M21 9.5l-5 5" />
+                  </svg>
+                </i>
                 <span>{sound ? "Sound on" : "Sound off"}</span>
               </button>
             </>
