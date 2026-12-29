@@ -38,6 +38,12 @@ export const site = {
     linkedin: "", // TODO full URL
   },
 
+  // who built the site: the small line at the very bottom of the footer
+  credit: {
+    studio: { name: "DefineS", url: "https://sigmadef.com/" },
+    developer: { name: "Abhishek Rai A", url: "https://portfoli0.abhirai2006.workers.dev/" },
+  },
+
   areaServed: ["Bengaluru", "Karnataka"],
   services: ["Architecture", "Interior Design", "Planning", "Site Supervision"],
 } as const;
