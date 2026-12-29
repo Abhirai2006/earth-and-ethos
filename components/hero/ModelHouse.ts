@@ -158,7 +158,7 @@ export class ModelHouse {
   private nightK = 0;
   private moonDir = new THREE.Vector3(-0.35, 0.62, 0.7).normalize();
   private frameMs = 16;
-  private slowFrames = 0;
+  private slowMs = 0;
   private degraded = false;
 
   private texTargets: { mat: THREE.MeshStandardMaterial; key: "ground" | "paver" }[] = [];
@@ -1061,19 +1061,27 @@ export class ModelHouse {
 
   private loop = (now: number) => {
     if (!this.running) return;
-    const dt = Math.min(64, now - (this.last || now));
+    const real = Math.min(1000, now - (this.last || now));
+    const dt = Math.min(64, real);
     this.last = now;
     this.clock += dt / 1000;
     this.frameMs += (dt - this.frameMs) * 0.05;
+    // slow for 3 s: lighter settings. Still under 24 frames a second 5 s later: show the still picture.
+    // Measured in time, not frames, so the slowest devices do not wait the longest.
     if (!this.degraded && this.frameMs > 30) {
-      if (++this.slowFrames > 90) this.degrade();
-    } else if (this.degraded && this.frameMs > 75) {
-      if (++this.slowFrames > 150) {
+      this.slowMs += real;
+      if (this.slowMs > 3000) {
+        this.slowMs = 0;
+        this.degrade();
+      }
+    } else if (this.degraded && this.frameMs > 1000 / 24) {
+      this.slowMs += real;
+      if (this.slowMs > 5000) {
         this.stop();
         this.onFail?.();
         return;
       }
-    } else this.slowFrames = 0;
+    } else this.slowMs = 0;
     this.uTime.value = this.clock;
     this.nightBlend += (this.nightTarget - this.nightBlend) * (1 - Math.exp(-dt / 1400));
     if (Math.abs(this.nightTarget - this.nightBlend) < 0.001) this.nightBlend = this.nightTarget;
