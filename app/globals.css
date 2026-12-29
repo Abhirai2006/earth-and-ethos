@@ -3384,3 +3384,329 @@ h2[id] {
     transition: none;
   }
 }
+
+/* ═══ motion details ═══════════════════════════════════════════════════════════════════
+   Everything below is an extra. Scroll effects are driven by the browser itself (no script), and
+   only where it supports them; without support, or with reduced motion, the page is simply there. */
+
+/* small reactions */
+.btn {
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s, translate 0.35s var(--ease), scale 0.2s var(--ease);
+}
+.btn:active,
+.header__menu:active,
+.fab:active,
+.hero__tog:active,
+.lb__btn:active {
+  scale: 0.96;
+}
+.fab {
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), background 0.2s, translate 0.35s var(--ease), scale 0.2s var(--ease);
+}
+.wcard h3::after,
+.proj__next strong::after {
+  content: "\2192";
+  content: "\2192" / "";
+  display: inline-block;
+  margin-left: 0.3em;
+  font-family: var(--font-sans);
+  font-size: 0.62em;
+  color: var(--brown-ink);
+  opacity: 0;
+  translate: -0.5em 0;
+  transition: opacity 0.3s var(--ease), translate 0.3s var(--ease);
+}
+.proj__next strong::after {
+  color: var(--tan);
+}
+.wcard a:hover h3::after,
+.wcard a:focus-visible h3::after,
+.proj__next a:hover strong::after,
+.proj__next a:focus-visible strong::after {
+  opacity: 1;
+  translate: 0 0;
+}
+.menu__room {
+  transition: translate 0.3s var(--ease), color 0.2s;
+}
+.footer ul a {
+  background: linear-gradient(currentColor 0 0) 0 calc(100% - 0.12em) / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease);
+}
+.field input,
+.field select,
+.field textarea {
+  background: linear-gradient(var(--tan) 0 0) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.45s var(--ease), border-color 0.2s;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  background-size: 100% 2px;
+}
+@media (hover: hover) {
+  .menu__list a:hover .menu__room {
+    translate: 10px 0;
+  }
+  .footer ul a:hover {
+    text-decoration: none;
+    background-size: 100% 1px;
+  }
+  .swatch__cap {
+    transition: padding 0.4s var(--ease);
+  }
+  .swatch:hover .swatch__cap,
+  .swatch:focus-visible .swatch__cap {
+    padding-bottom: 22px;
+  }
+}
+
+/* the drafting crosshair, under the sheets */
+.board__sticky {
+  position: relative;
+}
+.cross {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cross > * {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.cross[data-on="1"] > * {
+  opacity: 1;
+}
+.cross[data-sheet="1"] span {
+  opacity: 0; /* over a sheet only the lines behind it remain */
+}
+.cross i {
+  position: absolute;
+  background: rgba(210, 180, 149, 0.55);
+}
+.cross i:nth-child(1) {
+  inset: 0 auto 0 0;
+  width: 1px;
+  transform: translateX(var(--cx, 0));
+}
+.cross i:nth-child(2) {
+  inset: 0 0 auto 0;
+  height: 1px;
+  transform: translateY(var(--cy, 0));
+}
+.cross span {
+  z-index: 2;
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px 8px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--tan);
+  background: var(--print);
+  transform: translate(calc(var(--cx, 0px) + 8px), calc(var(--cy, 0px) - 30px));
+}
+.cross[data-flip="1"] span {
+  transform: translate(calc(var(--cx, 0px) - 100% - 8px), calc(var(--cy, 0px) - 30px));
+}
+
+/* page changes */
+.header {
+  view-transition-name: site-header; /* stays put, on top, while pages change behind it */
+}
+.proj__hero {
+  view-transition-name: project-photo; /* the whole opening, so its title and shading arrive with the photo */
+}
+::view-transition-old(site-header) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(root) {
+  animation: pageOut 0.45s var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: pageIn 0.45s var(--ease) both;
+}
+::view-transition-group(project-photo) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(project-photo),
+::view-transition-new(project-photo) {
+  animation-duration: 0.22s;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes pageOut {
+  to {
+    transform: translateY(-4%);
+    filter: brightness(0.7);
+  }
+}
+@keyframes pageIn {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    /* headings are uncovered from the top as they arrive */
+    .foyer__lede,
+    .built__intro .display,
+    .details__head .display,
+    .guestbook .display,
+    .desk__head .display,
+    .page__h2,
+    .proj__lede {
+      animation: uncover linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    /* supporting text and lists come up a little after */
+    .foyer__big,
+    .foyer__small,
+    .founder__quote,
+    .built__sub,
+    .pillar,
+    .guest__tabs,
+    .proj__features {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .pillar:nth-child(2) { animation-range: entry 10% cover 25%; }
+    .pillar:nth-child(3) { animation-range: entry 20% cover 28%; }
+    .pillar:nth-child(4) { animation-range: entry 30% cover 31%; }
+
+    /* each room's marker turns into place as you cross into it */
+    .roomtag__bubble {
+      animation: turn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    /* photographs open like shutters while the picture inside settles */
+    .pgrid__item,
+    .dgrid__item,
+    .swatch,
+    .wcard__img {
+      view-timeline: --photo block;
+      animation: shutter linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% cover 30%;
+    }
+    .pgrid__item img,
+    .swatch img,
+    .wcard__img img {
+      animation: settle linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% cover 45%;
+    }
+
+    /* layers at different speeds */
+    .proj__hero {
+      view-timeline: --lead block;
+    }
+    .proj__hero > img {
+      animation: lag linear both;
+      animation-timeline: --lead;
+      animation-range: exit 0% exit 100%;
+    }
+    .founder {
+      view-timeline: --hills block;
+    }
+    .founder__topo {
+      animation: drift linear both;
+      animation-timeline: --hills;
+    }
+    .wall {
+      view-timeline: --bricks block;
+    }
+    .wall img {
+      height: 125%;
+      animation: slide linear both;
+      animation-timeline: --bricks;
+    }
+
+    /* the front desk opens from the middle, like a pair of doors, in front of the guest lounge */
+    .guestbook {
+      box-shadow: 0 60vh 0 0 var(--paper-2);
+    }
+    .desk {
+      animation: doors linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45vh;
+    }
+  }
+}
+@keyframes uncover {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 44px;
+  }
+  to {
+    clip-path: inset(-20% -4% -20% -4%);
+    translate: 0 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+@keyframes turn {
+  from {
+    rotate: -140deg;
+    scale: 0.7;
+  }
+}
+@keyframes shutter {
+  from {
+    clip-path: inset(16% 11% 16% 11%);
+  }
+  to {
+    clip-path: inset(-14px); /* past the edge, so the focus ring is never cut */
+  }
+}
+@keyframes settle {
+  from {
+    scale: 1.16;
+  }
+}
+@keyframes lag {
+  to {
+    translate: 0 20%;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-5%) scaleY(1.12);
+  }
+  to {
+    transform: translateY(5%) scaleY(1.12);
+  }
+}
+@keyframes slide {
+  from {
+    translate: 0 -20%;
+  }
+}
+@keyframes doors {
+  from {
+    clip-path: inset(0 16% 0 16%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
