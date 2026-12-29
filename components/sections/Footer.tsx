@@ -46,6 +46,12 @@ export default function Footer() {
           © {new Date().getFullYear()} {site.legalName}. All rights reserved. Images marked
           “Visualisation” are design renders of projects in progress.
         </p>
+        <p className="footer__credit">
+          Developed and maintained by{" "}
+          <a href={site.credit.studio.url} target="_blank" rel="noopener noreferrer">{site.credit.studio.name}</a>
+          {" · "}
+          <a href={site.credit.developer.url} target="_blank" rel="noopener noreferrer">{site.credit.developer.name}</a>
+        </p>
       </div>
     </footer>
   );
