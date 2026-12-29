@@ -13,7 +13,7 @@ const isNightHour = () => {
 
 function hasWebGL2() {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    return !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }) // null without a real graphics chip;
   } catch {
     return false;
   }
@@ -98,12 +98,20 @@ export default function Hero() {
         house?.dispose();
         house = null;
         houseRef.current = null;
-        // the still picture is far shorter than the walk: keep the visitor where they were
-        const before = el.offsetHeight, y = window.scrollY;
+        // The still picture is far shorter than the walk. In the middle of it, hold the full length so
+        // the page never jumps, and let it shrink once the visitor has gone past.
+        const settle = () => {
+          const before = el.offsetHeight, y = window.scrollY;
+          const past = y > before - window.innerHeight * 0.2;
+          if (!past && y > window.innerHeight * 0.1) return false;
+          window.removeEventListener("scroll", settle);
+          delete el.dataset.held;
+          if (past) window.scrollTo({ top: Math.max(0, y - (before - el.offsetHeight)), behavior: "instant" });
+          return true;
+        };
+        el.dataset.held = "1";
         flushSync(() => setMode("static"));
-        const lost = before - el.offsetHeight;
-        const past = y > before - window.innerHeight;
-        window.scrollTo({ top: past ? Math.max(0, y - lost) : 0, behavior: "instant" });
+        if (!settle()) window.addEventListener("scroll", settle, { passive: true });
       };
       house.onChapter = (i) => setChapter(i);
       house.resize(cv.clientWidth, cv.clientHeight);
