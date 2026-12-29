@@ -1905,10 +1905,32 @@ html.no-intro .intro {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.footer__legal {
+.footer__legal,
+.footer__credit {
   font-size: var(--fs-micro);
   color: var(--cream-2);
   margin: 0;
+}
+/* who built the site: there if you look for it, never competing with the studio */
+.footer__credit {
+  margin-top: 6px;
+  opacity: 0.8;
+}
+.footer__credit a {
+  white-space: nowrap;
+  text-decoration-color: rgba(242, 237, 228, 0.3);
+  text-underline-offset: 3px;
+}
+.footer__credit a:hover {
+  color: var(--cream);
+  text-decoration-color: currentColor;
+}
+@media (max-width: 560px) {
+  /* keep the last lines clear of the round WhatsApp button */
+  .footer__legal,
+  .footer__credit {
+    padding-right: 68px;
+  }
 }
 @media (max-width: 760px) {
   .footer__top {
