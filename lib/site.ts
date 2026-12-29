@@ -44,6 +44,9 @@ export const site = {
     developer: { name: "Abhishek Rai A", url: "https://portfoli0.abhirai2006.workers.dev/" },
   },
 
+  // Council of Architecture registration number, e.g. "CA/2023/123456". Shown on the terms page once filled in.
+  coaRegistration: "",
+
   areaServed: ["Bengaluru", "Karnataka"],
   services: ["Architecture", "Interior Design", "Planning", "Site Supervision"],
 } as const;
