@@ -26,8 +26,13 @@ export default function SiteHeader() {
       // the sun crosses the glass once over the length of the page
       const span = document.documentElement.scrollHeight - window.innerHeight;
       bar.current?.style.setProperty("--sun", (span > 0 ? Math.min(1, window.scrollY / span) : 0).toFixed(4));
-      const probe = document.elementFromPoint(window.innerWidth / 2, 80); // just below the header
-      const toneEl = probe?.closest("[data-tone]") as HTMLElement | null;
+      // the section just below the header, from the layout: a hit test would find the
+      // browser's own cover while one page is changing into the next
+      let toneEl: HTMLElement | null = null;
+      for (const el of document.querySelectorAll<HTMLElement>("main [data-tone]:not(.intro)")) {
+        const r = el.getBoundingClientRect();
+        if (r.height && r.top <= 80 && r.bottom > 80) toneEl = el; // the last match is the innermost
+      }
       setTone((toneEl?.dataset.tone as "dark" | "light") ?? "light");
       if (!onHome) return;
       const mid = window.innerHeight * 0.45;
@@ -45,7 +50,7 @@ export default function SiteHeader() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [onHome, open]);
+  }, [onHome, open, pathname]);
 
   const close = useCallback(() => {
     setOpen(false);
