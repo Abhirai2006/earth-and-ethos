@@ -4,6 +4,8 @@ import "./globals.css";
 import SiteHeader from "@/components/nav/SiteHeader";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Dimensions from "@/components/providers/Dimensions";
+import Magnet from "@/components/providers/Magnet";
+import PageTransition from "@/components/providers/PageTransition";
 import JsonLd from "@/components/JsonLd";
 import { organizationLd, pageMeta, websiteLd } from "@/lib/seo";
 import { site, cfBeaconToken, googleVerification } from "@/lib/site";
@@ -67,6 +69,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <SmoothScroll />
         <Dimensions />
+        <Magnet />
+        <PageTransition />
         <main id="main">{children}</main>
         <WhatsAppFab />
         <JsonLd data={[organizationLd(), websiteLd()]} />
