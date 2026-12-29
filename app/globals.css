@@ -3710,3 +3710,18 @@ h2[id] {
     clip-path: inset(0);
   }
 }
+
+/* the 3D scene had to stop in the middle of the walk (rare: the graphics chip was reset). The still
+   picture takes over in the same place, and the section keeps its length until it has been passed */
+.hero[data-held="1"] {
+  height: 620vh !important;
+}
+.hero[data-held="1"] .hero__sticky {
+  position: sticky !important;
+  top: 0;
+}
+@media (max-width: 760px) {
+  .hero[data-held="1"] {
+    height: 520vh !important;
+  }
+}
