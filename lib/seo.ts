@@ -6,6 +6,9 @@ import { imageSet } from "./images";
 export const defaultDescription =
   "Earth & Ethos is an architecture, planning and interior design studio in Bengaluru, led by Ar. Santhosh K S. We design sustainable homes and buildings that draw on Karnataka's traditional ways of building.";
 
+/** Raise this whenever the preview pictures are remade, so apps fetch the new ones. */
+const PREVIEW = "?v=2";
+
 export function pageMeta({
   title,
   description = defaultDescription,
@@ -29,9 +32,9 @@ export function pageMeta({
       locale: site.locale,
       title: title ? `${title} | ${site.name}` : `${site.name} | Architects in ${site.city}`,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: `${site.name}, architecture studio in ${site.city}` }],
+      images: [{ url: image + PREVIEW, width: 1200, height: 630, alt: `${site.name}, architecture studio in ${site.city}` }],
     },
-    twitter: { card: "summary_large_image", images: [image] },
+    twitter: { card: "summary_large_image", images: [image + PREVIEW] },
   };
 }
 
