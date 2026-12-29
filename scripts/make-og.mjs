@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 const require = createRequire(import.meta.url);
 let chromium;
 try {
@@ -31,7 +32,7 @@ const server = createServer(async (req, res) => {
 
 await mkdir("public/og", { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2 });
 await page.goto("http://localhost:4198/og-card/", { waitUntil: "networkidle" });
 await page.addStyleTag({ content: "header.header,.fab,.skip,.intro{display:none!important}" });
 await page.evaluate(async () => {
@@ -41,7 +42,9 @@ await page.evaluate(async () => {
 const cards = await page.$$("[data-og]");
 for (const c of cards) {
   const out = path.join("public", await c.getAttribute("data-og"));
-  await c.screenshot({ path: out, type: "jpeg", quality: 84 });
+  // drawn at twice the size, then reduced: crisper lettering. 4:4:4 keeps coloured edges sharp.
+  const big = await c.screenshot({ type: "png" });
+  await sharp(big).resize(1200, 630).sharpen({ sigma: 0.5 }).jpeg({ quality: 90, chromaSubsampling: "4:4:4", mozjpeg: true }).toFile(out);
 }
 await browser.close();
 server.close();
