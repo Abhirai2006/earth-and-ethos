@@ -10,8 +10,16 @@ export const metadata = pageMeta({
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms of use" updated="19 November 2026">
+    <LegalPage title="Terms of use" updated="29 December 2026">
       <p>By using this website you agree to these terms. If you do not agree, please do not use the site.</p>
+      <h2>Who we are</h2>
+      <p>
+        {site.legalName} is an architecture practice led by {site.founder.title}
+        {site.coaRegistration && <>, Council of Architecture registration {site.coaRegistration}</>}. Studio:{" "}
+        {site.contact.streetAddress}, {site.city} {site.contact.postalCode}, {site.region}. Email:{" "}
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. Phone: {site.contact.phone}.
+      </p>
+      <p>Nothing is sold through this website, so no payments or refunds are handled here.</p>
       <h2>Content and copyright</h2>
       <p>
         All designs, drawings, photographs, visualisations and text on this website belong to {site.name} or are used
