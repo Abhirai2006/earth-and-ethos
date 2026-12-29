@@ -1,12 +1,19 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { type CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
 
 type State = "idle" | "sending" | "sent" | "error";
 
 export default function EnquiryForm({ accessKey, fallbackEmail }: { accessKey: string; fallbackEmail: string }) {
   const [state, setState] = useState<State>("idle");
   const [msg, setMsg] = useState("");
+  const [sent, setSent] = useState({ name: "", email: "", height: 0, from: "" });
+  const send = useRef<HTMLButtonElement>(null);
+  const thanks = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (state === "sent") thanks.current?.focus({ preventScroll: true });
+  }, [state]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,8 +43,15 @@ export default function EnquiryForm({ accessKey, fallbackEmail }: { accessKey: s
       });
       const json = await res.json();
       if (json.success) {
+        // the thank-you opens out of the button that was pressed, in the space the form had
+        const f = form.getBoundingClientRect(), b = send.current?.getBoundingClientRect() ?? f;
+        setSent({
+          name: String(data.name).trim().split(/\s+/)[0],
+          email: String(data.email),
+          height: f.height,
+          from: `inset(${b.top - f.top}px ${f.right - b.right}px ${f.bottom - b.bottom}px ${b.left - f.left}px)`,
+        });
         setState("sent");
-        form.reset();
       } else {
         setState("error");
         setMsg(json.message || "Something went wrong. Please try again.");
@@ -50,9 +64,13 @@ export default function EnquiryForm({ accessKey, fallbackEmail }: { accessKey: s
 
   if (state === "sent") {
     return (
-      <div className="form__done" role="status">
-        <p className="display">Thank you.</p>
-        <p>We&rsquo;ve got your message and will reply soon.</p>
+      <div className="sent" role="status" style={{ minHeight: sent.height, "--from": sent.from } as CSSProperties}>
+        <svg className="sent__tick" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" pathLength={1} />
+          <path d="M15 24.5l6.5 6.5L33.5 18" pathLength={1} />
+        </svg>
+        <p className="display" ref={thanks} tabIndex={-1}>Thank you, {sent.name}.</p>
+        <p>Your message is with the studio. The reply will come to {sent.email}.</p>
         <button className="link" onClick={() => setState("idle")}>Send another message</button>
       </div>
     );
@@ -96,17 +114,21 @@ export default function EnquiryForm({ accessKey, fallbackEmail }: { accessKey: s
         <label htmlFor="f-msg">Tell us about the project</label>
         <textarea id="f-msg" name="message" rows={4} required placeholder="Plot size, timeline, what matters most to you…" />
       </div>
+      <label className="form__consent">
+        <input type="checkbox" name="consent" value="Agreed" required />
+        <span>
+          I agree that Earth &amp; Ethos may use these details to reply to my enquiry. I can withdraw this at any time. See the{" "}
+          <a href="/privacy/">privacy notice</a>.
+        </span>
+      </label>
       <div className="form__foot">
-        <button className="btn btn--solid" type="submit" disabled={state === "sending"}>
+        <button ref={send} className="btn btn--solid" type="submit" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Send message"}
         </button>
-        <p className="form__note">
-          We only use your details to reply to you. See the <a href="/privacy/">privacy notice</a>.
-        </p>
       </div>
       {state === "error" && (
         <p className="form__error" role="alert">
-          {msg}
+          <strong>Your message has not been sent.</strong> {msg}
         </p>
       )}
     </form>
